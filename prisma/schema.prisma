@@ -1,0 +1,80 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String        @id @default(uuid()) @map("user_id")
+  name         String        @db.VarChar(50)
+  email        String        @unique @db.VarChar(50)
+  passwordHash String        @map("password_hash") @db.VarChar(256)
+  logs         Log[]
+  photos       Photo[]
+  applications Application[]
+
+  @@map("users")
+}
+
+model Tag {
+  id       String @id @default(uuid()) @map("tag_id")
+  name     String @db.VarChar(50)
+  logsTag1 Log[]  @relation("LogTag1")
+  logsTag2 Log[]  @relation("LogTag2")
+
+  @@map("tags")
+}
+
+model Log {
+  id        String    @id @default(uuid()) @map("log_id")
+  userId    String    @map("user_id")
+  eventName String    @map("event_name") @db.VarChar(50)
+  place     String?   @db.VarChar(50)
+  seat      String?   @db.VarChar(50)
+  date      DateTime? @db.Date
+  rating    Int?
+  memo      String?   @db.Text
+  tag1Id    String?   @map("tags_1")
+  tag2Id    String?   @map("tags_2")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user   User    @relation(fields: [userId], references: [id])
+  tag1   Tag?    @relation("LogTag1", fields: [tag1Id], references: [id])
+  tag2   Tag?    @relation("LogTag2", fields: [tag2Id], references: [id])
+  photos Photo[]
+
+  @@map("logs")
+}
+
+model Photo {
+  id       String @id @default(uuid()) @map("photo_id")
+  userId   String @map("user_id")
+  logId    String @map("log_id")
+  filePath String @map("file_path") @db.Text
+
+  user User @relation(fields: [userId], references: [id])
+  log  Log  @relation(fields: [logId], references: [id])
+
+  @@map("photos")
+}
+
+model Application {
+  id         String    @id @default(uuid()) @map("app_id")
+  userId     String    @map("user_id")
+  appDate    DateTime? @map("app_date") @db.Date
+  resultDate DateTime? @map("result_date") @db.Timestamptz
+  eventDate  DateTime? @map("event_date") @db.Timestamptz
+  eventName  String?   @map("event_name") @db.VarChar(50)
+  amount     Int       @default(0)
+  payFlg     Boolean   @default(false) @map("pay_flg")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("application")
+}
