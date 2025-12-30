@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: しゅみろぐ API
-  description: 観劇・ライブ記録用 個人Webアプリ API
+  description: 観劇・ライブ記録用 個人Webアプリ API (PostgreSQL v18.1 準拠)
   version: 1.0.0
 
 servers:
@@ -9,11 +9,11 @@ servers:
 
 tags:
   - name: Events
-    description: イベント記録
+    description: イベント記録 (logsテーブル)
   - name: Photos
     description: 写真管理
   - name: Tickets
-    description: チケット申込管理
+    description: チケット申込管理 (applicationテーブル)
 
 components:
   securitySchemes:
@@ -26,14 +26,15 @@ components:
     Event:
       type: object
       properties:
-        id:
-          type: integer
+        log_id:
+          type: string
+          format: uuid
         date:
           type: string
           format: date
-        title:
+        event_name:
           type: string
-        venue:
+        place:
           type: string
         seat:
           type: string
@@ -47,21 +48,22 @@ components:
           type: array
           items:
             type: string
-        thumbnailUrl:
+          description: "tags_1, tags_2 の情報を配列で返却"
+        thumbnail_url:
           type: string
 
     EventCreate:
       type: object
       required:
         - date
-        - title
+        - event_name
       properties:
         date:
           type: string
           format: date
-        title:
+        event_name:
           type: string
-        venue:
+        place:
           type: string
         seat:
           type: string
@@ -69,69 +71,67 @@ components:
           type: integer
         memo:
           type: string
-        tags:
-          type: array
-          items:
-            type: string
+        tags_1:
+          type: string
+          format: uuid
+        tags_2:
+          type: string
+          format: uuid
 
     Photo:
       type: object
       properties:
-        id:
-          type: integer
-        eventId:
-          type: integer
-        thumbnailUrl:
+        photo_id:
           type: string
-        takenAt:
+          format: uuid
+        log_id:
           type: string
-          format: date-time
+          format: uuid
+        file_path:
+          type: string
 
     Ticket:
       type: object
       properties:
-        id:
-          type: integer
-        applyDate:
+        app_id:
+          type: string
+          format: uuid
+        app_date:
           type: string
           format: date
-        resultDate:
+        result_date:
           type: string
-          format: date
-        title:
+          format: date-time
+        event_name:
           type: string
-        eventDate:
+        event_date:
           type: string
-          format: date
-        count:
+          format: date-time
+        amount:
           type: integer
-        price:
-          type: integer
-        paid:
+        pay_flg:
           type: boolean
 
     TicketCreate:
       type: object
       required:
-        - applyDate
-        - title
+        - app_date
+        - event_name
       properties:
-        applyDate:
+        app_date:
           type: string
           format: date
-        resultDate:
+        result_date:
           type: string
-          format: date
-        title:
+          format: date-time
+        event_name:
           type: string
-        eventDate:
+        event_date:
           type: string
-          format: date
-        count:
+          format: date-time
+        amount:
           type: integer
-        price:
-          type: integer
-        paid:
+        pay_flg:
           type: boolean
 
 security:
@@ -145,21 +145,19 @@ paths:
       parameters:
         - in: query
           name: year
-          schema:
-            type: integer
+          schema: { type: integer }
         - in: query
           name: month
-          schema:
-            type: integer
+          schema: { type: integer }
         - in: query
-          name: tag
-          schema:
-            type: string
+          name: tag_id
+          schema: { type: string, format: uuid }
         - in: query
           name: sort
           schema:
             type: string
             enum: [asc, desc]
+            default: desc
       responses:
         "200":
           description: OK
@@ -183,16 +181,15 @@ paths:
         "201":
           description: Created
 
-  /api/events/{eventId}:
+  /api/events/{log_id}:
     delete:
       tags: [Events]
       summary: イベント削除
       parameters:
         - in: path
-          name: eventId
+          name: log_id
           required: true
-          schema:
-            type: integer
+          schema: { type: string, format: uuid }
       responses:
         "204":
           description: No Content
@@ -200,20 +197,14 @@ paths:
   /api/photos:
     get:
       tags: [Photos]
-      summary: 写真一覧取得
+      summary: 写真一覧取得（サムネイル形式想定）
       parameters:
         - in: query
           name: year
-          schema:
-            type: integer
+          schema: { type: integer }
         - in: query
           name: month
-          schema:
-            type: integer
-        - in: query
-          name: tag
-          schema:
-            type: string
+          schema: { type: integer }
       responses:
         "200":
           description: OK
@@ -233,12 +224,11 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required:
-                - eventId
-                - file
+              required: [log_id, file]
               properties:
-                eventId:
-                  type: integer
+                log_id:
+                  type: string
+                  format: uuid
                 file:
                   type: string
                   format: binary
@@ -246,37 +236,11 @@ paths:
         "201":
           description: Created
 
-  /api/photos/{photoId}:
-    delete:
-      tags: [Photos]
-      summary: 写真削除
-      parameters:
-        - in: path
-          name: photoId
-          required: true
-          schema:
-            type: integer
-      responses:
-        "204":
-          description: No Content
-
   /api/tickets:
     get:
       tags: [Tickets]
       summary: チケット申込一覧取得
       parameters:
-        - in: query
-          name: year
-          schema:
-            type: integer
-        - in: query
-          name: month
-          schema:
-            type: integer
-        - in: query
-          name: tag
-          schema:
-            type: string
         - in: query
           name: sort
           schema:
@@ -305,16 +269,15 @@ paths:
         "201":
           description: Created
 
-  /api/tickets/{ticketId}:
+  /api/tickets/{app_id}:
     patch:
       tags: [Tickets]
       summary: 支払済みフラグ更新
       parameters:
         - in: path
-          name: ticketId
+          name: app_id
           required: true
-          schema:
-            type: integer
+          schema: { type: string, format: uuid }
       requestBody:
         required: true
         content:
@@ -322,7 +285,7 @@ paths:
             schema:
               type: object
               properties:
-                paid:
+                pay_flg:
                   type: boolean
       responses:
         "200":
@@ -330,13 +293,12 @@ paths:
 
     delete:
       tags: [Tickets]
-      summary: チケット削除
+      summary: チケット申込削除
       parameters:
         - in: path
-          name: ticketId
+          name: app_id
           required: true
-          schema:
-            type: integer
+          schema: { type: string, format: uuid }
       responses:
         "204":
           description: No Content
