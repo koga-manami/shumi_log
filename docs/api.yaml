@@ -1,0 +1,304 @@
+openapi: 3.0.3
+info:
+  title: しゅみろぐ API
+  description: 観劇・ライブ記録用 個人Webアプリ API (PostgreSQL v18.1 準拠)
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Events
+    description: イベント記録 (logsテーブル)
+  - name: Photos
+    description: 写真管理
+  - name: Tickets
+    description: チケット申込管理 (applicationテーブル)
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: next-auth.session-token
+
+  schemas:
+    Event:
+      type: object
+      properties:
+        log_id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        event_name:
+          type: string
+        place:
+          type: string
+        seat:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        memo:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+          description: "tags_1, tags_2 の情報を配列で返却"
+        thumbnail_url:
+          type: string
+
+    EventCreate:
+      type: object
+      required:
+        - date
+        - event_name
+      properties:
+        date:
+          type: string
+          format: date
+        event_name:
+          type: string
+        place:
+          type: string
+        seat:
+          type: string
+        rating:
+          type: integer
+        memo:
+          type: string
+        tags_1:
+          type: string
+          format: uuid
+        tags_2:
+          type: string
+          format: uuid
+
+    Photo:
+      type: object
+      properties:
+        photo_id:
+          type: string
+          format: uuid
+        log_id:
+          type: string
+          format: uuid
+        file_path:
+          type: string
+
+    Ticket:
+      type: object
+      properties:
+        app_id:
+          type: string
+          format: uuid
+        app_date:
+          type: string
+          format: date
+        result_date:
+          type: string
+          format: date-time
+        event_name:
+          type: string
+        event_date:
+          type: string
+          format: date-time
+        amount:
+          type: integer
+        pay_flg:
+          type: boolean
+
+    TicketCreate:
+      type: object
+      required:
+        - app_date
+        - event_name
+      properties:
+        app_date:
+          type: string
+          format: date
+        result_date:
+          type: string
+          format: date-time
+        event_name:
+          type: string
+        event_date:
+          type: string
+          format: date-time
+        amount:
+          type: integer
+        pay_flg:
+          type: boolean
+
+security:
+  - sessionAuth: []
+
+paths:
+  /api/events:
+    get:
+      tags: [Events]
+      summary: イベント一覧取得
+      parameters:
+        - in: query
+          name: year
+          schema: { type: integer }
+        - in: query
+          name: month
+          schema: { type: integer }
+        - in: query
+          name: tag_id
+          schema: { type: string, format: uuid }
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+
+    post:
+      tags: [Events]
+      summary: イベント登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventCreate"
+      responses:
+        "201":
+          description: Created
+
+  /api/events/{log_id}:
+    delete:
+      tags: [Events]
+      summary: イベント削除
+      parameters:
+        - in: path
+          name: log_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: No Content
+
+  /api/photos:
+    get:
+      tags: [Photos]
+      summary: 写真一覧取得（サムネイル形式想定）
+      parameters:
+        - in: query
+          name: year
+          schema: { type: integer }
+        - in: query
+          name: month
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Photo"
+
+    post:
+      tags: [Photos]
+      summary: 写真アップロード
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [log_id, file]
+              properties:
+                log_id:
+                  type: string
+                  format: uuid
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "201":
+          description: Created
+
+  /api/tickets:
+    get:
+      tags: [Tickets]
+      summary: チケット申込一覧取得
+      parameters:
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [asc, desc]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+
+    post:
+      tags: [Tickets]
+      summary: チケット申込登録
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketCreate"
+      responses:
+        "201":
+          description: Created
+
+  /api/tickets/{app_id}:
+    patch:
+      tags: [Tickets]
+      summary: 支払済みフラグ更新
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pay_flg:
+                  type: boolean
+      responses:
+        "200":
+          description: OK
+
+    delete:
+      tags: [Tickets]
+      summary: チケット申込削除
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: No Content
