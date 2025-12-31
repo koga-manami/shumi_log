@@ -1,10 +1,51 @@
 "use client";
 
+import { useState } from "react";
 import { Event } from "@/types/event";
 
 interface EventListProps {
   events: Event[];
   onEventClick: (event: Event) => void;
+}
+
+function MemoIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      <line x1="8" y1="7" x2="16" y2="7" />
+      <line x1="8" y1="11" x2="16" y2="11" />
+      <line x1="8" y1="15" x2="12" y2="15" />
+    </svg>
+  );
+}
+
+function MemoModal({ memo, onClose }: { memo: string; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg w-full max-w-md mx-4 p-4 relative">
+        <button
+          onClick={onClose}
+          className="absolute top-2 right-2 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white text-xl"
+        >
+          ×
+        </button>
+        <h3 className="text-lg font-medium mb-3">メモ</h3>
+        <div className="whitespace-pre-wrap text-gray-700 max-h-60 overflow-y-auto">
+          {memo || "メモはありません"}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function StarRating({ rating }: { rating: number | null }) {
@@ -51,6 +92,8 @@ function formatDate(dateString: string | null): string {
 }
 
 export default function EventList({ events, onEventClick }: EventListProps) {
+  const [selectedMemo, setSelectedMemo] = useState<string | null>(null);
+
   if (events.length === 0) {
     return (
       <div className="p-8 text-center text-gray-500">
@@ -59,43 +102,63 @@ export default function EventList({ events, onEventClick }: EventListProps) {
     );
   }
 
+  const handleMemoClick = (e: React.MouseEvent, memo: string | null) => {
+    e.stopPropagation();
+    setSelectedMemo(memo || "");
+  };
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="bg-yellow-200">
-          <tr>
-            <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">日付</th>
-            <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">イベント</th>
-            <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">会場/席</th>
-            <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">評価</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((event, index) => (
-            <tr
-              key={event.log_id}
-              onClick={() => onEventClick(event)}
-              className={`cursor-pointer hover:bg-yellow-50 ${
-                index % 2 === 0 ? "bg-white" : "bg-yellow-50"
-              }`}
-            >
-              <td className="px-2 py-2 border-b border-gray-200 whitespace-nowrap">
-                {formatDate(event.date)}
-              </td>
-              <td className="px-2 py-2 border-b border-gray-200">
-                {event.event_name}
-              </td>
-              <td className="px-2 py-2 border-b border-gray-200 text-xs">
-                <div>{event.place || "-"}</div>
-                <div className="text-gray-500">{event.seat || ""}</div>
-              </td>
-              <td className="px-2 py-2 border-b border-gray-200">
-                <StarRating rating={event.rating} />
-              </td>
+    <>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-yellow-200">
+            <tr>
+              <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">日付</th>
+              <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">イベント</th>
+              <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">会場/席</th>
+              <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">評価</th>
+              <th className="px-2 py-2 text-center font-medium text-gray-700 border-b border-yellow-300 w-10"></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {events.map((event, index) => (
+              <tr
+                key={event.log_id}
+                onClick={() => onEventClick(event)}
+                className={`cursor-pointer hover:bg-yellow-50 ${
+                  index % 2 === 0 ? "bg-white" : "bg-yellow-50"
+                }`}
+              >
+                <td className="px-2 py-2 border-b border-gray-200 whitespace-nowrap">
+                  {formatDate(event.date)}
+                </td>
+                <td className="px-2 py-2 border-b border-gray-200">
+                  {event.event_name}
+                </td>
+                <td className="px-2 py-2 border-b border-gray-200 text-xs">
+                  <div>{event.place || "-"}</div>
+                  <div className="text-gray-500">{event.seat || ""}</div>
+                </td>
+                <td className="px-2 py-2 border-b border-gray-200">
+                  <StarRating rating={event.rating} />
+                </td>
+                <td className="px-2 py-2 border-b border-gray-200 text-center">
+                  <button
+                    onClick={(e) => handleMemoClick(e, event.memo)}
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label="メモを表示"
+                  >
+                    <MemoIcon />
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {selectedMemo !== null && (
+        <MemoModal memo={selectedMemo} onClose={() => setSelectedMemo(null)} />
+      )}
+    </>
   );
 }
