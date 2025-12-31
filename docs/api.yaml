@@ -110,6 +110,7 @@ components:
 
     Photo:
       type: object
+      description: 写真情報に紐づくイベント情報を付加したもの
       properties:
         photo_id:
           type: string
@@ -119,6 +120,22 @@ components:
           format: uuid
         file_path:
           type: string
+        # --- 紐づくイベント情報 ---
+        event_name:
+          type: string
+        place:
+          type: string
+        date:
+          type: string
+          format: date
+        tags_1:
+          type: string
+          format: uuid
+          nullable: true
+        tags_2:
+          type: string
+          format: uuid
+          nullable: true
 
     Ticket:
       type: object
@@ -250,6 +267,9 @@ paths:
     get:
       tags: [Photos]
       summary: 写真一覧取得
+      description: |
+        登録された写真と、それに紐づくイベント情報を合わせて取得します。
+        仕様メモに基づき、1イベントに複数写真がある場合は代表の1枚のみを返却する想定です。
       parameters:
         - in: query
           name: year
@@ -257,6 +277,15 @@ paths:
         - in: query
           name: month
           schema: { type: integer }
+        - in: query
+          name: tag_id
+          schema: { type: string, format: uuid }
+        - in: query
+          name: sort
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
       responses:
         "200":
           description: OK
@@ -306,6 +335,12 @@ paths:
       tags: [Tickets]
       summary: チケット申込一覧取得
       parameters:
+        - in: query
+          name: year
+          schema: { type: integer }
+        - in: query
+          name: month
+          schema: { type: integer }
         - in: query
           name: sort
           schema:
