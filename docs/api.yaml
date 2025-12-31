@@ -40,8 +40,8 @@ components:
           type: string
         rating:
           type: integer
-          minimum: 0
-          maximum: 10
+          minimum: 1
+          maximum: 5
         memo:
           type: string
         tags:
@@ -74,9 +74,39 @@ components:
         tags_1:
           type: string
           format: uuid
+          nullable: true
         tags_2:
           type: string
           format: uuid
+          nullable: true
+
+    EventUpdate:
+      type: object
+      description: 更新したい項目のみを送信します
+      properties:
+        date:
+          type: string
+          format: date
+        event_name:
+          type: string
+        place:
+          type: string
+        seat:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        memo:
+          type: string
+        tags_1:
+          type: string
+          format: uuid
+          nullable: true
+        tags_2:
+          type: string
+          format: uuid
+          nullable: true
 
     Photo:
       type: object
@@ -182,6 +212,28 @@ paths:
           description: Created
 
   /api/events/{log_id}:
+    patch:
+      tags: [Events]
+      summary: イベント編集
+      parameters:
+        - in: path
+          name: log_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
     delete:
       tags: [Events]
       summary: イベント削除
@@ -197,7 +249,7 @@ paths:
   /api/photos:
     get:
       tags: [Photos]
-      summary: 写真一覧取得（サムネイル形式想定）
+      summary: 写真一覧取得
       parameters:
         - in: query
           name: year
@@ -235,6 +287,19 @@ paths:
       responses:
         "201":
           description: Created
+
+  /api/photos/{photo_id}:
+    delete:
+      tags: [Photos]
+      summary: 写真削除
+      parameters:
+        - in: path
+          name: photo_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: No Content
 
   /api/tickets:
     get:
