@@ -40,8 +40,8 @@ components:
           type: string
         rating:
           type: integer
-          minimum: 1
-          maximum: 5
+          minimum: 0
+          maximum: 10
         memo:
           type: string
         tags:
