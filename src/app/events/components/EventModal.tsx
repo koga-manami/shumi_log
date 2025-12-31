@@ -152,7 +152,7 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
                 );
               })}
               <span className="ml-2 text-sm text-gray-500 self-center">
-                {rating > 0 ? `${rating}/10` : ""}
+                {rating > 0 ? `${rating / 2}/5` : ""}
               </span>
             </div>
           </div>
