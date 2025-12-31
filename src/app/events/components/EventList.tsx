@@ -8,20 +8,38 @@ interface EventListProps {
 }
 
 function StarRating({ rating }: { rating: number | null }) {
-  const stars = [];
   const ratingValue = rating || 0;
   const maxStars = 5;
-  const normalizedRating = Math.round(ratingValue / 2);
 
-  for (let i = 0; i < maxStars; i++) {
-    stars.push(
-      <span key={i} className={i < normalizedRating ? "text-yellow-400" : "text-gray-300"}>
-        ★
-      </span>
-    );
-  }
-
-  return <div className="flex text-sm">{stars}</div>;
+  return (
+    <div className="flex text-sm">
+      {[...Array(maxStars)].map((_, i) => {
+        const starValue = (i + 1) * 2;
+        const halfStarValue = starValue - 1;
+        
+        if (ratingValue >= starValue) {
+          // Full star (yellow)
+          return <span key={i} className="text-yellow-400">★</span>;
+        } else if (ratingValue >= halfStarValue) {
+          // Half star (left half yellow, right half gray)
+          return (
+            <span key={i} className="relative inline-block">
+              <span className="text-gray-300">★</span>
+              <span 
+                className="absolute left-0 top-0 overflow-hidden text-yellow-400"
+                style={{ width: "50%" }}
+              >
+                ★
+              </span>
+            </span>
+          );
+        } else {
+          // Empty star (gray)
+          return <span key={i} className="text-gray-300">★</span>;
+        }
+      })}
+    </div>
+  );
 }
 
 function formatDate(dateString: string | null): string {

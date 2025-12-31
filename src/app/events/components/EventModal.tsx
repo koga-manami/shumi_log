@@ -114,18 +114,46 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
               評価
             </label>
             <div className="flex gap-1">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setRating(star * 2)}
-                  className={`text-2xl ${
-                    star <= rating / 2 ? "text-yellow-400" : "text-gray-300"
-                  }`}
-                >
-                  ★
-                </button>
-              ))}
+              {[1, 2, 3, 4, 5].map((starIndex) => {
+                const fullStarValue = starIndex * 2;
+                const halfStarValue = fullStarValue - 1;
+                
+                return (
+                  <div key={starIndex} className="relative text-2xl cursor-pointer select-none">
+                    {/* Background gray star */}
+                    <span className="text-gray-300">★</span>
+                    
+                    {/* Yellow overlay based on rating */}
+                    {rating >= halfStarValue && (
+                      <span 
+                        className="absolute left-0 top-0 overflow-hidden text-yellow-400 pointer-events-none"
+                        style={{ width: rating >= fullStarValue ? "100%" : "50%" }}
+                      >
+                        ★
+                      </span>
+                    )}
+                    
+                    {/* Clickable left half (half star) */}
+                    <button
+                      type="button"
+                      onClick={() => setRating(rating === halfStarValue ? 0 : halfStarValue)}
+                      className="absolute left-0 top-0 w-1/2 h-full opacity-0"
+                      aria-label={`${halfStarValue}点`}
+                    />
+                    
+                    {/* Clickable right half (full star) */}
+                    <button
+                      type="button"
+                      onClick={() => setRating(rating === fullStarValue ? 0 : fullStarValue)}
+                      className="absolute right-0 top-0 w-1/2 h-full opacity-0"
+                      aria-label={`${fullStarValue}点`}
+                    />
+                  </div>
+                );
+              })}
+              <span className="ml-2 text-sm text-gray-500 self-center">
+                {rating > 0 ? `${rating}/10` : ""}
+              </span>
             </div>
           </div>
 
