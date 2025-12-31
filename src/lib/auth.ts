@@ -1,5 +1,9 @@
+export const runtime = "nodejs";
+
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
+import { prisma } from "./prisma";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
@@ -14,27 +18,28 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null;
         }
 
-        const adminEmail = process.env.ADMIN_EMAIL;
-        const adminPassword = process.env.ADMIN_PASSWORD;
+        const email = credentials.email as string;
+        const password = credentials.password as string;
 
-        if (!adminEmail || !adminPassword) {
-          console.error("Admin credentials not configured");
+        const user = await prisma.user.findUnique({
+          where: { email },
+        });
+
+        if (!user) {
           return null;
         }
 
-        if (credentials.email === adminEmail) {
-          const isValidPassword = credentials.password === adminPassword;
-          
-          if (isValidPassword) {
-            return {
-              id: "1",
-              email: adminEmail,
-              name: "Admin User",
-            };
-          }
+        const isValidPassword = await bcrypt.compare(password, user.passwordHash);
+
+        if (!isValidPassword) {
+          return null;
         }
 
-        return null;
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+        };
       },
     }),
   ],
