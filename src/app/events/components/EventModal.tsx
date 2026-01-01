@@ -175,21 +175,36 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              写真
+          <div className="flex items-center gap-2">
+            <label className="cursor-pointer">
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handlePhotoChange}
+                className="hidden"
+              />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="w-10 h-10 text-gray-700 hover:text-gray-900"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+                <path d="M14 3 L14 8 L19 8" />
+                <path d="M14 8 L19 3" />
+              </svg>
             </label>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handlePhotoChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
             {photos.length > 0 && (
-              <p className="text-sm text-gray-500 mt-1">
-                {photos.length}枚の写真が選択されています
-              </p>
+              <span className="text-sm text-gray-500">
+                {photos.length}枚
+              </span>
             )}
           </div>
 
