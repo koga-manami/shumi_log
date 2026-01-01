@@ -95,8 +95,8 @@ components:
           type: string
         rating:
           type: integer
-          minimum: 1
-          maximum: 5
+          minimum: 0
+          maximum: 10
         memo:
           type: string
         tags_1:
@@ -296,26 +296,6 @@ paths:
                 items:
                   $ref: "#/components/schemas/Photo"
 
-    post:
-      tags: [Photos]
-      summary: 写真アップロード
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [log_id, file]
-              properties:
-                log_id:
-                  type: string
-                  format: uuid
-                file:
-                  type: string
-                  format: binary
-      responses:
-        "201":
-          description: Created
 
   /api/photos/{photo_id}:
     delete:
