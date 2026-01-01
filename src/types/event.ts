@@ -8,6 +8,7 @@ export interface Event {
   memo: string | null;
   tags: string[];
   thumbnail_url: string | null;
+  photos: string[];
 }
 
 export interface EventCreate {

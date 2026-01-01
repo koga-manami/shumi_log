@@ -4,14 +4,7 @@ import { useState } from "react";
 
 interface EventModalProps {
   onClose: () => void;
-  onSubmit: (data: {
-    date: string;
-    event_name: string;
-    place?: string;
-    seat?: string;
-    rating?: number;
-    memo?: string;
-  }) => void;
+  onSubmit: (data: FormData) => void;
 }
 
 export default function EventModal({ onClose, onSubmit }: EventModalProps) {
@@ -21,21 +14,35 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
   const [seat, setSeat] = useState("");
   const [rating, setRating] = useState(0);
   const [memo, setMemo] = useState("");
+  const [photos, setPhotos] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async () => {
     if (!date || !eventName) return;
 
     setIsSubmitting(true);
-    await onSubmit({
-      date,
-      event_name: eventName,
-      place: place || undefined,
-      seat: seat || undefined,
-      rating: rating > 0 ? rating : undefined,
-      memo: memo || undefined,
+    
+    const formData = new FormData();
+    formData.append("date", date);
+    formData.append("event_name", eventName);
+    if (place) formData.append("place", place);
+    if (seat) formData.append("seat", seat);
+    if (rating > 0) formData.append("rating", rating.toString());
+    if (memo) formData.append("memo", memo);
+    
+    photos.forEach((photo) => {
+      formData.append("photos", photo);
     });
+
+    await onSubmit(formData);
     setIsSubmitting(false);
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (files) {
+      setPhotos(Array.from(files));
+    }
   };
 
   const handleClear = () => {
@@ -45,6 +52,7 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
     setSeat("");
     setRating(0);
     setMemo("");
+    setPhotos([]);
   };
 
   return (
@@ -165,6 +173,24 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
               rows={4}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              写真
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handlePhotoChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            {photos.length > 0 && (
+              <p className="text-sm text-gray-500 mt-1">
+                {photos.length}枚の写真が選択されています
+              </p>
+            )}
           </div>
 
           <div className="flex gap-4 pt-4">
