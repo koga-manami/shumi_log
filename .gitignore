@@ -42,3 +42,4 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+/public/uploads/a9f441e7-d839-49c6-b0cc-f74f97aa1d9a
