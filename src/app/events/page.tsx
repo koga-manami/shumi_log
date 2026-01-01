@@ -38,21 +38,11 @@ export default function EventsPage() {
     }
   }, [status, router, fetchEvents]);
 
-  const handleCreateEvent = async (eventData: {
-    date: string;
-    event_name: string;
-    place?: string;
-    seat?: string;
-    rating?: number;
-    memo?: string;
-  }) => {
+  const handleCreateEvent = async (formData: FormData) => {
     try {
       const response = await fetch("/api/events", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(eventData),
+        body: formData,
       });
 
       if (response.ok) {

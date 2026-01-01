@@ -29,10 +29,10 @@ function MemoIcon() {
   );
 }
 
-function MemoModal({ memo, onClose }: { memo: string; onClose: () => void }) {
+function MemoModal({ memo, photos, onClose }: { memo: string; photos: string[]; onClose: () => void }) {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg w-full max-w-md mx-4 p-4 relative">
+      <div className="bg-white rounded-lg w-full max-w-md mx-4 p-4 relative max-h-[80vh] overflow-y-auto">
         <button
           onClick={onClose}
           className="absolute top-2 right-2 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center text-white text-xl"
@@ -40,9 +40,24 @@ function MemoModal({ memo, onClose }: { memo: string; onClose: () => void }) {
           ×
         </button>
         <h3 className="text-lg font-medium mb-3">メモ</h3>
-        <div className="whitespace-pre-wrap text-gray-700 max-h-60 overflow-y-auto">
+        <div className="whitespace-pre-wrap text-gray-700 mb-4">
           {memo || "メモはありません"}
         </div>
+        {photos.length > 0 && (
+          <div className="space-y-2">
+            <h4 className="text-sm font-medium text-gray-700">写真</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {photos.map((photo, index) => (
+                <img
+                  key={index}
+                  src={photo}
+                  alt={`写真 ${index + 1}`}
+                  className="w-full h-auto rounded-md object-cover aspect-square"
+                />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -92,7 +107,7 @@ function formatDate(dateString: string | null): string {
 }
 
 export default function EventList({ events, onEventClick }: EventListProps) {
-  const [selectedMemo, setSelectedMemo] = useState<string | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
 
   if (events.length === 0) {
     return (
@@ -102,9 +117,9 @@ export default function EventList({ events, onEventClick }: EventListProps) {
     );
   }
 
-  const handleMemoClick = (e: React.MouseEvent, memo: string | null) => {
+  const handleMemoClick = (e: React.MouseEvent, event: Event) => {
     e.stopPropagation();
-    setSelectedMemo(memo || "");
+    setSelectedEvent(event);
   };
 
   return (
@@ -144,7 +159,7 @@ export default function EventList({ events, onEventClick }: EventListProps) {
                 </td>
                 <td className="px-2 py-2 border-b border-gray-200 text-center">
                   <button
-                    onClick={(e) => handleMemoClick(e, event.memo)}
+                    onClick={(e) => handleMemoClick(e, event)}
                     className="text-gray-500 hover:text-gray-700"
                     aria-label="メモを表示"
                   >
@@ -156,8 +171,12 @@ export default function EventList({ events, onEventClick }: EventListProps) {
           </tbody>
         </table>
       </div>
-      {selectedMemo !== null && (
-        <MemoModal memo={selectedMemo} onClose={() => setSelectedMemo(null)} />
+      {selectedEvent && (
+        <MemoModal 
+          memo={selectedEvent.memo || ""} 
+          photos={selectedEvent.photos || []} 
+          onClose={() => setSelectedEvent(null)} 
+        />
       )}
     </>
   );
