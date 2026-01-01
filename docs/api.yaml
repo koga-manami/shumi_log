@@ -14,6 +14,8 @@ tags:
     description: 写真管理
   - name: Tickets
     description: チケット申込管理 (applicationテーブル)
+  - name: Tags
+    description: タグ管理 (tagsテーブル)
 
 components:
   securitySchemes:
@@ -23,6 +25,17 @@ components:
       name: next-auth.session-token
 
   schemas:
+    Tag:
+      type: object
+      properties:
+        tag_id:
+          type: string
+          format: uuid
+          example: "a1b2c3d4-1234-5678-9999-abcdefabcdef"
+        name:
+          type: string
+          example: "舞台"
+
     Event:
       type: object
       properties:
@@ -120,7 +133,6 @@ components:
           format: uuid
         file_path:
           type: string
-        # --- 紐づくイベント情報 ---
         event_name:
           type: string
         place:
@@ -185,6 +197,23 @@ security:
   - sessionAuth: []
 
 paths:
+  /api/tags:
+    get:
+      tags: [Tags]
+      summary: タグ一覧取得
+      description: イベント登録で使用するタグ一覧を取得する
+      responses:
+        "200":
+          description: タグ一覧
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tag"
+        "401":
+          description: 認証エラー
+
   /api/events:
     get:
       tags: [Events]
@@ -221,9 +250,18 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              $ref: "#/components/schemas/EventCreate"
+              allOf:
+                - $ref: "#/components/schemas/EventCreate"
+                - type: object
+                  properties:
+                    images:
+                      type: array
+                      items:
+                        type: string
+                        format: binary
+                      description: 複数の写真ファイルをアップロード可能
       responses:
         "201":
           description: Created
@@ -240,9 +278,24 @@ paths:
       requestBody:
         required: true
         content:
-          application/json:
+          multipart/form-data:
             schema:
-              $ref: "#/components/schemas/EventUpdate"
+              allOf:
+                - $ref: "#/components/schemas/EventUpdate"
+                - type: object
+                  properties:
+                    new_images:
+                      type: array
+                      items:
+                        type: string
+                        format: binary
+                      description: 追加する写真ファイル
+                    delete_photo_ids:
+                      type: array
+                      items:
+                        type: string
+                        format: uuid
+                      description: 削除する写真のIDリスト
       responses:
         "200":
           description: OK
@@ -295,7 +348,6 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Photo"
-
 
   /api/photos/{photo_id}:
     delete:
