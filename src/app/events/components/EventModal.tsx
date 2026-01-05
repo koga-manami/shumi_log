@@ -1,6 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+interface Tag {
+  tag_id: string;
+  name: string;
+}
 
 interface EventModalProps {
   onClose: () => void;
@@ -16,6 +21,31 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
   const [memo, setMemo] = useState("");
   const [photos, setPhotos] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+
+  useEffect(() => {
+    const fetchTags = async () => {
+      try {
+        const response = await fetch("/api/tags");
+        if (response.ok) {
+          const data = await response.json();
+          setTags(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch tags:", error);
+      }
+    };
+    fetchTags();
+  }, []);
+
+  const handleTagClick = (tag: Tag) => {
+    if (selectedTags.find((t) => t.tag_id === tag.tag_id)) {
+      setSelectedTags(selectedTags.filter((t) => t.tag_id !== tag.tag_id));
+    } else if (selectedTags.length < 2) {
+      setSelectedTags([...selectedTags, tag]);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!date || !eventName) return;
@@ -29,6 +59,8 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
     if (seat) formData.append("seat", seat);
     if (rating > 0) formData.append("rating", rating.toString());
     if (memo) formData.append("memo", memo);
+    if (selectedTags[0]) formData.append("tags_1", selectedTags[0].tag_id);
+    if (selectedTags[1]) formData.append("tags_2", selectedTags[1].tag_id);
     
     photos.forEach((photo) => {
       formData.append("photos", photo);
@@ -53,6 +85,7 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
     setRating(0);
     setMemo("");
     setPhotos([]);
+    setSelectedTags([]);
   };
 
   return (
@@ -157,6 +190,42 @@ export default function EventModal({ onClose, onSubmit }: EventModalProps) {
                       aria-label={`${fullStarValue}点`}
                     />
                   </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              タグ
+            </label>
+            <input
+              type="text"
+              value={selectedTags.map((t) => t.name).join(", ")}
+              readOnly
+              placeholder="タグ"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50"
+            />
+            <div className="flex flex-wrap gap-2 mt-2">
+              {tags.map((tag) => {
+                const isSelected = selectedTags.find((t) => t.tag_id === tag.tag_id);
+                const isDisabled = !isSelected && selectedTags.length >= 2;
+                return (
+                  <button
+                    key={tag.tag_id}
+                    type="button"
+                    onClick={() => handleTagClick(tag)}
+                    disabled={isDisabled}
+                    className={`px-3 py-1 rounded-full text-sm border ${
+                      isSelected
+                        ? "bg-blue-500 text-white border-blue-500"
+                        : isDisabled
+                        ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                        : "bg-white text-gray-700 border-gray-300 hover:border-blue-500"
+                    }`}
+                  >
+                    #{tag.name}
+                  </button>
                 );
               })}
             </div>
