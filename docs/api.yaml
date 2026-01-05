@@ -199,6 +199,28 @@ components:
           type: integer
           description: 抽選結果などの状態管理用
 
+    TicketUpdate:
+      type: object
+      description: 更新したい項目のみを送信します
+      properties:
+        app_date:
+          type: string
+          format: date
+        result_date:
+          type: string
+          format: date-time
+        event_name:
+          type: string
+        event_date:
+          type: string
+          format: date-time
+        amount:
+          type: integer
+        pay_flg:
+          type: boolean
+        result:
+          type: integer
+
 security:
   - sessionAuth: []
 
@@ -408,9 +430,46 @@ paths:
           description: Created
 
   /api/tickets/{app_id}:
+    put:
+      tags: [Tickets]
+      summary: チケット申込情報の全項目編集
+      description: チケット申込の各項目を一括で更新します
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+
+    delete:
+      tags: [Tickets]
+      summary: チケット申込削除
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: No Content
+
+  /api/tickets/{app_id}/pay_flg:
     patch:
       tags: [Tickets]
       summary: 支払済みフラグ更新
+      description: pay_flg カラムのみを個別に更新します
       parameters:
         - in: path
           name: app_id
@@ -428,18 +487,6 @@ paths:
       responses:
         "200":
           description: OK
-
-    delete:
-      tags: [Tickets]
-      summary: チケット申込削除
-      parameters:
-        - in: path
-          name: app_id
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        "204":
-          description: No Content
 
   /api/tickets/{app_id}/result:
     patch:
