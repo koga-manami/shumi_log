@@ -1,3 +1,8 @@
+export interface PhotoInfo {
+  photo_id: string;
+  file_path: string;
+}
+
 export interface Event {
   log_id: string;
   date: string | null;
@@ -7,8 +12,11 @@ export interface Event {
   rating: number | null;
   memo: string | null;
   tags: string[];
+  tags_1?: string | null;
+  tags_2?: string | null;
   thumbnail_url: string | null;
   photos: string[];
+  photo_details?: PhotoInfo[];
 }
 
 export interface EventCreate {

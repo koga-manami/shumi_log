@@ -7,6 +7,7 @@ interface DeleteConfirmDialogProps {
   event: Event;
   onClose: () => void;
   onDelete: () => void;
+  onEdit: () => void;
 }
 
 function formatDateFull(dateString: string | null): string {
@@ -22,6 +23,7 @@ export default function DeleteConfirmDialog({
   event,
   onClose,
   onDelete,
+  onEdit,
 }: DeleteConfirmDialogProps) {
   const [showFinalConfirm, setShowFinalConfirm] = useState(false);
 
@@ -79,7 +81,7 @@ export default function DeleteConfirmDialog({
 
           <div className="flex gap-4 justify-center">
             <button
-              onClick={onClose}
+              onClick={onEdit}
               className="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
             >
               編集

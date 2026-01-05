@@ -17,6 +17,7 @@ function EventsPageContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
+  const [editingEvent, setEditingEvent] = useState<Event | null>(null);
 
   const initialTagId = searchParams.get("tag_id");
   const initialYear = searchParams.get("year");
@@ -112,6 +113,40 @@ function EventsPageContent() {
     }
   };
 
+  const handleEditClick = async () => {
+    if (!deleteTarget) return;
+    
+    // Fetch full event details including photo_details
+    try {
+      const response = await fetch(`/api/events/${deleteTarget.log_id}`);
+      if (response.ok) {
+        const eventData = await response.json();
+        setEditingEvent(eventData);
+        setDeleteTarget(null);
+      }
+    } catch (error) {
+      console.error("Failed to fetch event details:", error);
+    }
+  };
+
+  const handleUpdateEvent = async (formData: FormData) => {
+    if (!editingEvent) return;
+
+    try {
+      const response = await fetch(`/api/events/${editingEvent.log_id}`, {
+        method: "PATCH",
+        body: formData,
+      });
+
+      if (response.ok) {
+        setEditingEvent(null);
+        fetchEvents();
+      }
+    } catch (error) {
+      console.error("Failed to update event:", error);
+    }
+  };
+
   if (status === "loading" || isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100">
@@ -157,6 +192,16 @@ function EventsPageContent() {
         <EventModal
           onClose={() => setIsModalOpen(false)}
           onSubmit={handleCreateEvent}
+          mode="create"
+        />
+      )}
+
+      {editingEvent && (
+        <EventModal
+          onClose={() => setEditingEvent(null)}
+          onSubmit={handleUpdateEvent}
+          editEvent={editingEvent}
+          mode="edit"
         />
       )}
 
@@ -165,6 +210,7 @@ function EventsPageContent() {
           event={deleteTarget}
           onClose={() => setDeleteTarget(null)}
           onDelete={handleDeleteEvent}
+          onEdit={handleEditClick}
         />
       )}
     </div>
