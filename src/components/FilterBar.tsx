@@ -62,52 +62,67 @@ export default function FilterBar({
   const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
   return (
-    <div className="bg-yellow-50 px-4 py-2 flex items-center gap-2 overflow-x-auto">
-      <select
-        value={selectedTagId || ""}
-        onChange={(e) => setSelectedTagId(e.target.value || null)}
-        className="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white"
-      >
-        <option value="">All</option>
-        {tags.map((tag) => (
-          <option key={tag.tag_id} value={tag.tag_id}>
-            {tag.name}
-          </option>
-        ))}
-      </select>
+    <div className="bg-white px-4 py-2 flex items-center gap-3 overflow-x-auto">
+      <div className="relative">
+        <select
+          value={selectedTagId || ""}
+          onChange={(e) => setSelectedTagId(e.target.value || null)}
+          className="appearance-none px-4 py-1.5 pr-8 border border-gray-300 rounded-full text-sm bg-white text-gray-700 cursor-pointer focus:outline-none focus:border-gray-400"
+        >
+          <option value="">All</option>
+          {tags.map((tag) => (
+            <option key={tag.tag_id} value={tag.tag_id}>
+              {tag.name}
+            </option>
+          ))}
+        </select>
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-xs">
+          ▼
+        </span>
+      </div>
 
-      <select
-        value={selectedYear || ""}
-        onChange={(e) => setSelectedYear(e.target.value || null)}
-        className="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white"
-      >
-        <option value="">年</option>
-        {years.map((year) => (
-          <option key={year} value={year}>
-            {year}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          value={selectedYear || ""}
+          onChange={(e) => setSelectedYear(e.target.value || null)}
+          className="appearance-none px-4 py-1.5 pr-8 border border-gray-300 rounded-full text-sm bg-white text-gray-700 cursor-pointer focus:outline-none focus:border-gray-400"
+        >
+          <option value="">年</option>
+          {years.map((year) => (
+            <option key={year} value={year}>
+              {year}
+            </option>
+          ))}
+        </select>
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-xs">
+          ▼
+        </span>
+      </div>
 
-      <select
-        value={selectedMonth || ""}
-        onChange={(e) => setSelectedMonth(e.target.value || null)}
-        className="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white"
-      >
-        <option value="">月</option>
-        {months.map((month) => (
-          <option key={month} value={month}>
-            {month}月
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          value={selectedMonth || ""}
+          onChange={(e) => setSelectedMonth(e.target.value || null)}
+          className="appearance-none px-4 py-1.5 pr-8 border border-gray-300 rounded-full text-sm bg-white text-gray-700 cursor-pointer focus:outline-none focus:border-gray-400"
+        >
+          <option value="">月</option>
+          {months.map((month) => (
+            <option key={month} value={month}>
+              {month}月
+            </option>
+          ))}
+        </select>
+        <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-xs">
+          ▼
+        </span>
+      </div>
 
       <button
         onClick={() => setSort(sort === "desc" ? "asc" : "desc")}
-        className="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white flex items-center gap-1"
+        className="text-gray-500 text-sm flex items-center"
       >
-        {sort === "desc" ? "▼" : "▲"}
-        {sort === "desc" ? "▼" : "▲"}
+        <span>▲</span>
+        <span>▼</span>
       </button>
     </div>
   );
