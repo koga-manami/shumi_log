@@ -30,6 +30,13 @@ export async function GET(request: NextRequest) {
       gte: startDate,
       lt: endDate,
     };
+  } else if (year) {
+    const startDate = new Date(parseInt(year), 0, 1);
+    const endDate = new Date(parseInt(year) + 1, 0, 1);
+    logWhere.date = {
+      gte: startDate,
+      lt: endDate,
+    };
   }
 
   if (tagId) {
