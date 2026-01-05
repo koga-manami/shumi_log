@@ -100,9 +100,10 @@ function StarRating({ rating }: { rating: number | null }) {
 
 function formatDate(dateString: string | null): string {
   if (!dateString) return "-";
-  const date = new Date(dateString);
-  const month = date.getMonth() + 1;
-  const day = date.getDate();
+  const parts = dateString.split("-");
+  if (parts.length !== 3) return "-";
+  const month = parseInt(parts[1], 10);
+  const day = parseInt(parts[2], 10);
   return `${month}/${day}`;
 }
 
