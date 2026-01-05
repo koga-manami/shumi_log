@@ -1,24 +1,42 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect, useCallback, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Event } from "@/types/event";
 import EventList from "./components/EventList";
 import EventModal from "./components/EventModal";
 import DeleteConfirmDialog from "./components/DeleteConfirmDialog";
+import FilterBar from "@/components/FilterBar";
 
-export default function EventsPage() {
+function EventsPageContent() {
   const { data: session, status } = useSession();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Event | null>(null);
 
-  const fetchEvents = useCallback(async () => {
+  const initialTagId = searchParams.get("tag_id");
+  const initialYear = searchParams.get("year");
+  const initialMonth = searchParams.get("month");
+  const initialSort = (searchParams.get("sort") as "asc" | "desc") || "desc";
+
+  const fetchEvents = useCallback(async (filters?: {
+    tagId: string | null;
+    year: string | null;
+    month: string | null;
+    sort: "asc" | "desc";
+  }) => {
     try {
-      const response = await fetch("/api/events");
+      const params = new URLSearchParams();
+      if (filters?.tagId) params.set("tag_id", filters.tagId);
+      if (filters?.year) params.set("year", filters.year);
+      if (filters?.month) params.set("month", filters.month);
+      if (filters?.sort) params.set("sort", filters.sort);
+
+      const response = await fetch(`/api/events?${params.toString()}`);
       if (response.ok) {
         const data = await response.json();
         setEvents(data);
@@ -34,9 +52,32 @@ export default function EventsPage() {
     if (status === "unauthenticated") {
       router.push("/login");
     } else if (status === "authenticated") {
-      fetchEvents();
+      fetchEvents({
+        tagId: initialTagId,
+        year: initialYear,
+        month: initialMonth,
+        sort: initialSort,
+      });
     }
-  }, [status, router, fetchEvents]);
+  }, [status, router, fetchEvents, initialTagId, initialYear, initialMonth, initialSort]);
+
+  const handleFilterChange = useCallback((filters: {
+    tagId: string | null;
+    year: string | null;
+    month: string | null;
+    sort: "asc" | "desc";
+  }) => {
+    const params = new URLSearchParams();
+    if (filters.tagId) params.set("tag_id", filters.tagId);
+    if (filters.year) params.set("year", filters.year);
+    if (filters.month) params.set("month", filters.month);
+    if (filters.sort !== "desc") params.set("sort", filters.sort);
+
+    const queryString = params.toString();
+    router.push(queryString ? `?${queryString}` : "/events", { scroll: false });
+
+    fetchEvents(filters);
+  }, [router, fetchEvents]);
 
   const handleCreateEvent = async (formData: FormData) => {
     try {
@@ -93,6 +134,14 @@ export default function EventsPage() {
         </div>
       </header>
 
+      <FilterBar
+        onFilterChange={handleFilterChange}
+        initialTagId={initialTagId}
+        initialYear={initialYear}
+        initialMonth={initialMonth}
+        initialSort={initialSort}
+      />
+
       <main className="max-w-7xl mx-auto">
         <EventList events={events} onEventClick={setDeleteTarget} />
       </main>
@@ -119,5 +168,17 @@ export default function EventsPage() {
         />
       )}
     </div>
+  );
+}
+
+export default function EventsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
+        <p className="text-gray-600">読み込み中...</p>
+      </div>
+    }>
+      <EventsPageContent />
+    </Suspense>
   );
 }
