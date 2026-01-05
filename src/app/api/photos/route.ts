@@ -24,8 +24,18 @@ export async function GET(request: NextRequest) {
   };
 
   if (year && month) {
-    const startDate = new Date(parseInt(year), parseInt(month) - 1, 1);
-    const endDate = new Date(parseInt(year), parseInt(month), 1);
+    const y = parseInt(year);
+    const m = parseInt(month);
+    const startDate = new Date(Date.UTC(y, m - 1, 1));
+    const endDate = new Date(Date.UTC(y, m, 1));
+    logWhere.date = {
+      gte: startDate,
+      lt: endDate,
+    };
+  } else if (year) {
+    const y = parseInt(year);
+    const startDate = new Date(Date.UTC(y, 0, 1));
+    const endDate = new Date(Date.UTC(y + 1, 0, 1));
     logWhere.date = {
       gte: startDate,
       lt: endDate,
@@ -92,7 +102,9 @@ export async function GET(request: NextRequest) {
     file_path: photo.filePath,
     event_name: photo.log.eventName,
     place: photo.log.place,
-    date: photo.log.date ? photo.log.date.toISOString().split("T")[0] : null,
+    date: photo.log.date
+      ? `${photo.log.date.getUTCFullYear()}-${String(photo.log.date.getUTCMonth() + 1).padStart(2, "0")}-${String(photo.log.date.getUTCDate()).padStart(2, "0")}`
+      : null,
     tags_1: photo.log.tag1Id,
     tags_2: photo.log.tag2Id,
   }));

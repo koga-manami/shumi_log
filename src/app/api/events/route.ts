@@ -23,8 +23,18 @@ export async function GET(request: NextRequest) {
   };
 
   if (year && month) {
-    const startDate = new Date(parseInt(year), parseInt(month) - 1, 1);
-    const endDate = new Date(parseInt(year), parseInt(month), 1);
+    const y = parseInt(year);
+    const m = parseInt(month);
+    const startDate = new Date(Date.UTC(y, m - 1, 1));
+    const endDate = new Date(Date.UTC(y, m, 1));
+    where.date = {
+      gte: startDate,
+      lt: endDate,
+    };
+  } else if (year) {
+    const y = parseInt(year);
+    const startDate = new Date(Date.UTC(y, 0, 1));
+    const endDate = new Date(Date.UTC(y + 1, 0, 1));
     where.date = {
       gte: startDate,
       lt: endDate,
@@ -51,7 +61,9 @@ export async function GET(request: NextRequest) {
 
   const events = logs.map((log) => ({
     log_id: log.id,
-    date: log.date ? log.date.toISOString().split("T")[0] : null,
+    date: log.date
+      ? `${log.date.getUTCFullYear()}-${String(log.date.getUTCMonth() + 1).padStart(2, "0")}-${String(log.date.getUTCDate()).padStart(2, "0")}`
+      : null,
     event_name: log.eventName,
     place: log.place,
     seat: log.seat,
@@ -170,7 +182,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         log_id: log.id,
-        date: log.date ? log.date.toISOString().split("T")[0] : null,
+        date: log.date
+          ? `${log.date.getUTCFullYear()}-${String(log.date.getUTCMonth() + 1).padStart(2, "0")}-${String(log.date.getUTCDate()).padStart(2, "0")}`
+          : null,
         event_name: log.eventName,
         place: log.place,
         seat: log.seat,

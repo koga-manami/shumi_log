@@ -9,16 +9,28 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const tags = await prisma.tag.findMany({
-    orderBy: {
-      name: "asc",
-    },
-  });
+  try {
+    const tags = await prisma.tag.findMany({
+      orderBy: {
+        name: "asc",
+      },
+      select: {
+        id: true,
+        name: true,
+      },
+    });
 
-  const response = tags.map((tag) => ({
-    tag_id: tag.id,
-    name: tag.name,
-  }));
+    const formattedTags = tags.map((tag) => ({
+      tag_id: tag.id,
+      name: tag.name,
+    }));
 
-  return NextResponse.json(response);
+    return NextResponse.json(formattedTags);
+  } catch (error) {
+    console.error("Failed to fetch tags:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch tags" },
+      { status: 500 }
+    );
+  }
 }
