@@ -170,6 +170,9 @@ components:
           type: integer
         pay_flg:
           type: boolean
+        result:
+          type: integer
+          description: 抽選結果などの状態管理用
 
     TicketCreate:
       type: object
@@ -192,6 +195,9 @@ components:
           type: integer
         pay_flg:
           type: boolean
+        result:
+          type: integer
+          description: 抽選結果などの状態管理用
 
 security:
   - sessionAuth: []
@@ -434,3 +440,26 @@ paths:
       responses:
         "204":
           description: No Content
+
+  /api/tickets/{app_id}/result:
+    patch:
+      tags: [Tickets]
+      summary: 抽選結果ステータス更新
+      description: result カラムのみを個別に更新します
+      parameters:
+        - in: path
+          name: app_id
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                result:
+                  type: integer
+      responses:
+        "200":
+          description: OK
