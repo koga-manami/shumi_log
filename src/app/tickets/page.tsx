@@ -117,7 +117,7 @@ function TicketsPageContent() {
       });
 
       // Update pay_flg
-      await fetch(`/api/tickets/${quickUpdateTarget.app_id}`, {
+      await fetch(`/api/tickets/${quickUpdateTarget.app_id}/pay_flg`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pay_flg: payFlg }),
