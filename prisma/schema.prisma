@@ -75,6 +75,7 @@ model Application {
   eventName  String?   @map("event_name") @db.VarChar(50)
   amount     Int       @default(0)
   payFlg     Boolean   @default(false) @map("pay_flg")
+  result     Int       @default(0)
 
   user User @relation(fields: [userId], references: [id])
 
