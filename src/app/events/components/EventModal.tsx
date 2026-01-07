@@ -185,7 +185,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
         <div className="p-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              日付
+              日付<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="date"
@@ -197,7 +197,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              イベント名
+              イベント名<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="text"
@@ -210,7 +210,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              会場
+              会場<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="text"

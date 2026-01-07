@@ -156,7 +156,7 @@ export default function TicketModal({
         <div className="px-6 pb-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              申込日
+              申込日<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="date"
@@ -168,7 +168,7 @@ export default function TicketModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              当落日
+              当落日<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="datetime-local"
@@ -181,7 +181,7 @@ export default function TicketModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              イベント名
+              イベント名<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="text"
@@ -194,7 +194,7 @@ export default function TicketModal({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              イベント日
+              イベント日<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="datetime-local"
@@ -208,7 +208,7 @@ export default function TicketModal({
           <div className="flex gap-4">
             <div className="flex-1">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                枚数
+                枚数<span className="text-red-500 font-bold">＊</span>
               </label>
               <input
                 type="number"
@@ -220,7 +220,7 @@ export default function TicketModal({
             </div>
             <div className="flex-1">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                金額
+                金額<span className="text-red-500 font-bold">＊</span>
               </label>
               <input
                 type="text"

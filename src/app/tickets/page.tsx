@@ -218,20 +218,13 @@ function TicketsPageContent() {
             ))}
           </select>
 
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setSortOrder("asc")}
-              className={`text-lg ${sortOrder === "asc" ? "text-gray-800" : "text-gray-400"}`}
-            >
-              ▲
-            </button>
-            <button
-              onClick={() => setSortOrder("desc")}
-              className={`text-lg ${sortOrder === "desc" ? "text-gray-800" : "text-gray-400"}`}
-            >
-              ▼
-            </button>
-          </div>
+          <button
+            onClick={() => setSortOrder(sortOrder === "desc" ? "asc" : "desc")}
+            className="text-gray-500 text-sm flex items-center"
+          >
+            <span>▲</span>
+            <span>▼</span>
+          </button>
         </div>
       </div>
 
