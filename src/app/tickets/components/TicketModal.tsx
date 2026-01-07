@@ -20,6 +20,16 @@ export interface TicketFormData {
   result: number;
 }
 
+function formatDateTimeToHour(dateStr: string | null | undefined): string {
+  if (!dateStr) return "";
+  const date = new Date(dateStr);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  const hours = String(date.getHours()).padStart(2, "0");
+  return `${year}-${month}-${day}T${hours}:00`;
+}
+
 export default function TicketModal({
   onClose,
   onSubmit,
@@ -35,7 +45,7 @@ export default function TicketModal({
   );
   const [resultDate, setResultDate] = useState(() =>
     isEditMode && editTicket?.result_date
-      ? editTicket.result_date.slice(0, 16)
+      ? formatDateTimeToHour(editTicket.result_date)
       : ""
   );
   const [eventName, setEventName] = useState(() =>
@@ -43,7 +53,7 @@ export default function TicketModal({
   );
   const [eventDate, setEventDate] = useState(() =>
     isEditMode && editTicket?.event_date
-      ? editTicket.event_date.slice(0, 16)
+      ? formatDateTimeToHour(editTicket.event_date)
       : ""
   );
   const [amount, setAmount] = useState(() =>
@@ -55,7 +65,24 @@ export default function TicketModal({
   const [payFlg, setPayFlg] = useState(() =>
     isEditMode ? editTicket?.pay_flg || false : false
   );
+  const [result, setResult] = useState(() =>
+    isEditMode ? editTicket?.result || 0 : 0
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleDateTimeChange = (value: string, setter: (v: string) => void) => {
+    if (value) {
+      const [datePart, timePart] = value.split("T");
+      if (timePart) {
+        const hours = timePart.split(":")[0];
+        setter(`${datePart}T${hours}:00`);
+      } else {
+        setter(value);
+      }
+    } else {
+      setter("");
+    }
+  };
 
   const handleSubmit = async () => {
     if (!appDate || !eventName) return;
@@ -69,7 +96,7 @@ export default function TicketModal({
       event_date: eventDate || null,
       amount: amount,
       pay_flg: payFlg,
-      result: isEditMode ? editTicket?.result || 0 : 0,
+      result: result,
     };
 
     await onSubmit(formData);
@@ -79,12 +106,13 @@ export default function TicketModal({
   const handleClear = () => {
     if (isEditMode && editTicket) {
       setAppDate(editTicket.app_date || new Date().toISOString().split("T")[0]);
-      setResultDate(editTicket.result_date?.slice(0, 16) || "");
+      setResultDate(formatDateTimeToHour(editTicket.result_date));
       setEventName(editTicket.event_name || "");
-      setEventDate(editTicket.event_date?.slice(0, 16) || "");
+      setEventDate(formatDateTimeToHour(editTicket.event_date));
       setAmount(editTicket.amount || 1);
       setPrice((editTicket.amount || 0) * 10000);
       setPayFlg(editTicket.pay_flg || false);
+      setResult(editTicket.result || 0);
     } else {
       setAppDate(new Date().toISOString().split("T")[0]);
       setResultDate("");
@@ -93,6 +121,7 @@ export default function TicketModal({
       setAmount(1);
       setPrice(0);
       setPayFlg(false);
+      setResult(0);
     }
   };
 
@@ -128,7 +157,8 @@ export default function TicketModal({
             <input
               type="datetime-local"
               value={resultDate}
-              onChange={(e) => setResultDate(e.target.value)}
+              onChange={(e) => handleDateTimeChange(e.target.value, setResultDate)}
+              step="3600"
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -153,7 +183,8 @@ export default function TicketModal({
             <input
               type="datetime-local"
               value={eventDate}
-              onChange={(e) => setEventDate(e.target.value)}
+              onChange={(e) => handleDateTimeChange(e.target.value, setEventDate)}
+              step="3600"
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
@@ -185,14 +216,75 @@ export default function TicketModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label className="text-sm font-medium text-gray-700">支払</label>
-            <input
-              type="checkbox"
-              checked={payFlg}
-              onChange={(e) => setPayFlg(e.target.checked)}
-              className="w-5 h-5"
-            />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              当落
+            </label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setResult(0)}
+                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                  result === 0
+                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
+                    : "bg-white border-gray-300 text-gray-700"
+                }`}
+              >
+                待ち
+              </button>
+              <button
+                type="button"
+                onClick={() => setResult(1)}
+                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                  result === 1
+                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
+                    : "bg-white border-gray-300 text-gray-700"
+                }`}
+              >
+                当選
+              </button>
+              <button
+                type="button"
+                onClick={() => setResult(2)}
+                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                  result === 2
+                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
+                    : "bg-white border-gray-300 text-gray-700"
+                }`}
+              >
+                落選
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              支払
+            </label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPayFlg(false)}
+                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                  !payFlg
+                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
+                    : "bg-white border-gray-300 text-gray-700"
+                }`}
+              >
+                未
+              </button>
+              <button
+                type="button"
+                onClick={() => setPayFlg(true)}
+                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                  payFlg
+                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
+                    : "bg-white border-gray-300 text-gray-700"
+                }`}
+              >
+                済
+              </button>
+            </div>
           </div>
 
           <div className="flex gap-4 pt-4">

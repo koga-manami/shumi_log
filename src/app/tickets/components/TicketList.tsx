@@ -31,11 +31,11 @@ function formatDateTime(dateStr: string | null): string {
 function getResultLabel(result: number): string {
   switch (result) {
     case 0:
-      return "待";
+      return "待ち";
     case 1:
-      return "当";
+      return "当選";
     case 2:
-      return "落";
+      return "落選";
     default:
       return "-";
   }
@@ -86,6 +86,9 @@ export default function TicketList({
               イベント名/日付
             </th>
             <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs">
+              当落
+            </th>
+            <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs">
               枚数/金額
             </th>
             <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs">
@@ -113,11 +116,14 @@ export default function TicketList({
               </td>
               <td className="py-2 px-2">
                 <div className="text-xs font-medium">
-                  {getResultLabel(ticket.result)}・{ticket.event_name || "-"}
+                  {ticket.event_name || "-"}
                 </div>
                 <div className="text-xs text-gray-500">
                   {formatDateTime(ticket.event_date)}
                 </div>
+              </td>
+              <td className="py-2 px-2 text-center">
+                <div className="text-xs">{getResultLabel(ticket.result)}</div>
               </td>
               <td className="py-2 px-2 text-center">
                 <div className="text-xs">{ticket.amount}枚</div>
@@ -126,12 +132,7 @@ export default function TicketList({
                 </div>
               </td>
               <td className="py-2 px-2 text-center">
-                <input
-                  type="checkbox"
-                  checked={ticket.pay_flg}
-                  readOnly
-                  className="w-4 h-4"
-                />
+                <div className="text-xs">{ticket.pay_flg ? "済" : "未"}</div>
               </td>
             </tr>
           ))}
