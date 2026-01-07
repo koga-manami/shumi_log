@@ -197,7 +197,7 @@ function TicketsPageContent() {
             onChange={(e) => setSelectedYear(e.target.value || null)}
             className="px-3 py-1 rounded-full bg-white border border-gray-300 text-sm"
           >
-            <option value="">All</option>
+            <option value="">年</option>
             {years.map((year) => (
               <option key={year} value={year}>
                 {year}
@@ -210,7 +210,7 @@ function TicketsPageContent() {
             onChange={(e) => setSelectedMonth(e.target.value || null)}
             className="px-3 py-1 rounded-full bg-white border border-gray-300 text-sm"
           >
-            <option value="">All</option>
+            <option value="">月</option>
             {months.map((month) => (
               <option key={month} value={month}>
                 {month}月
@@ -218,7 +218,7 @@ function TicketsPageContent() {
             ))}
           </select>
 
-          <div className="flex items-center gap-1 ml-auto">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => setSortOrder("asc")}
               className={`text-lg ${sortOrder === "asc" ? "text-gray-800" : "text-gray-400"}`}

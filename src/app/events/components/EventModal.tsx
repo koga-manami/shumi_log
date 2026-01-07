@@ -87,7 +87,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
   };
 
   const handleSubmit = async () => {
-    if (!date || !eventName) return;
+    if (!date || !eventName || !place) return;
 
     setIsSubmitting(true);
     
@@ -425,7 +425,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
           <div className="flex gap-4 pt-4">
             <button
               onClick={handleSubmit}
-              disabled={!date || !eventName || isSubmitting}
+              disabled={!date || !eventName || !place || isSubmitting}
               className="flex-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
               {isSubmitting 

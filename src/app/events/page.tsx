@@ -173,7 +173,11 @@ function EventsPageContent() {
       />
 
       <main className="max-w-7xl mx-auto">
-        <EventList events={events} onEventClick={setDeleteTarget} />
+        <EventList 
+          events={events} 
+          onEventClick={setDeleteTarget}
+          onEventLongPress={setDeleteTarget}
+        />
       </main>
 
       <button

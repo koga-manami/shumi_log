@@ -95,7 +95,7 @@ export default function TicketModal({
   };
 
   const handleSubmit = async () => {
-    if (!appDate || !eventName) return;
+    if (!appDate || !resultDate || !eventName || !eventDate || !amount || !price) return;
 
     setIsSubmitting(true);
 
@@ -310,7 +310,7 @@ export default function TicketModal({
           <div className="flex gap-4 pt-4">
             <button
               onClick={handleSubmit}
-              disabled={isSubmitting || !appDate || !eventName}
+              disabled={isSubmitting || !appDate || !resultDate || !eventName || !eventDate || !amount || !price}
               className="flex-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
               {isSubmitting
