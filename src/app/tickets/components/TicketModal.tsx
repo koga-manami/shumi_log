@@ -43,19 +43,29 @@ export default function TicketModal({
       ? editTicket.app_date
       : new Date().toISOString().split("T")[0]
   );
-  const [resultDate, setResultDate] = useState(() =>
-    isEditMode && editTicket?.result_date
-      ? formatDateTimeToHour(editTicket.result_date)
-      : ""
-  );
+  const [resultDate, setResultDate] = useState(() => {
+    if (isEditMode && editTicket?.result_date) {
+      return formatDateTimeToHour(editTicket.result_date);
+    }
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}T18:00`;
+  });
   const [eventName, setEventName] = useState(() =>
     isEditMode ? editTicket?.event_name || "" : ""
   );
-  const [eventDate, setEventDate] = useState(() =>
-    isEditMode && editTicket?.event_date
-      ? formatDateTimeToHour(editTicket.event_date)
-      : ""
-  );
+  const [eventDate, setEventDate] = useState(() => {
+    if (isEditMode && editTicket?.event_date) {
+      return formatDateTimeToHour(editTicket.event_date);
+    }
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}T18:00`;
+  });
   const [amount, setAmount] = useState(() =>
     isEditMode ? editTicket?.amount || 1 : 1
   );
@@ -104,6 +114,12 @@ export default function TicketModal({
   };
 
   const handleClear = () => {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, "0");
+    const day = String(today.getDate()).padStart(2, "0");
+    const defaultDateTime = `${year}-${month}-${day}T18:00`;
+
     if (isEditMode && editTicket) {
       setAppDate(editTicket.app_date || new Date().toISOString().split("T")[0]);
       setResultDate(formatDateTimeToHour(editTicket.result_date));
@@ -115,9 +131,9 @@ export default function TicketModal({
       setResult(editTicket.result || 0);
     } else {
       setAppDate(new Date().toISOString().split("T")[0]);
-      setResultDate("");
+      setResultDate(defaultDateTime);
       setEventName("");
-      setEventDate("");
+      setEventDate(defaultDateTime);
       setAmount(1);
       setPrice(0);
       setPayFlg(false);
@@ -207,10 +223,9 @@ export default function TicketModal({
                 金額
               </label>
               <input
-                type="number"
+                type="text"
                 value={price}
-                onChange={(e) => setPrice(parseInt(e.target.value) || 0)}
-                min="0"
+                onChange={(e) => setPrice(parseInt(e.target.value.replace(/[^0-9]/g, "")) || 0)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -224,33 +239,36 @@ export default function TicketModal({
               <button
                 type="button"
                 onClick={() => setResult(0)}
-                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
+                style={
                   result === 0
-                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
-                    : "bg-white border-gray-300 text-gray-700"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
+                }
               >
                 待ち
               </button>
               <button
                 type="button"
                 onClick={() => setResult(1)}
-                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
+                style={
                   result === 1
-                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
-                    : "bg-white border-gray-300 text-gray-700"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
+                }
               >
                 当選
               </button>
               <button
                 type="button"
                 onClick={() => setResult(2)}
-                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
+                style={
                   result === 2
-                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
-                    : "bg-white border-gray-300 text-gray-700"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
+                }
               >
                 落選
               </button>
@@ -265,22 +283,24 @@ export default function TicketModal({
               <button
                 type="button"
                 onClick={() => setPayFlg(false)}
-                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
+                style={
                   !payFlg
-                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
-                    : "bg-white border-gray-300 text-gray-700"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
+                }
               >
                 未
               </button>
               <button
                 type="button"
                 onClick={() => setPayFlg(true)}
-                className={`flex-1 py-2 px-4 rounded-full border-2 transition-colors ${
+                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
+                style={
                   payFlg
-                    ? "bg-cyan-100 border-cyan-400 text-cyan-700"
-                    : "bg-white border-gray-300 text-gray-700"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
+                }
               >
                 済
               </button>

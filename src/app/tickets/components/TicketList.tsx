@@ -54,7 +54,7 @@ export default function TicketList({
     longPressTimer.current = setTimeout(() => {
       isLongPress.current = true;
       onTicketLongPress(ticket);
-    }, 3000);
+    }, 1500);
   };
 
   const handleTouchEnd = (ticket: Ticket) => {

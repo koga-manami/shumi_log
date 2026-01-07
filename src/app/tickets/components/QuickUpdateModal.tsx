@@ -56,31 +56,34 @@ export default function QuickUpdateModal({
             <div className="flex gap-2">
               <button
                 onClick={() => setResult(0)}
-                className={`flex-1 py-2 rounded-full border-2 ${
+                className="flex-1 py-2 rounded-full border-2"
+                style={
                   result === 0
-                    ? "bg-purple-100 border-purple-500 text-purple-700"
-                    : "border-gray-300 text-gray-600 hover:bg-gray-50"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
+                }
               >
                 待ち
               </button>
               <button
                 onClick={() => setResult(1)}
-                className={`flex-1 py-2 rounded-full border-2 ${
+                className="flex-1 py-2 rounded-full border-2"
+                style={
                   result === 1
-                    ? "bg-blue-500 border-blue-500 text-white"
-                    : "border-gray-300 text-gray-600 hover:bg-gray-50"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
+                }
               >
                 当選
               </button>
               <button
                 onClick={() => setResult(2)}
-                className={`flex-1 py-2 rounded-full border-2 ${
+                className="flex-1 py-2 rounded-full border-2"
+                style={
                   result === 2
-                    ? "bg-purple-100 border-purple-500 text-purple-700"
-                    : "border-gray-300 text-gray-600 hover:bg-gray-50"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
+                }
               >
                 落選
               </button>
@@ -92,21 +95,23 @@ export default function QuickUpdateModal({
             <div className="flex gap-2">
               <button
                 onClick={() => setPayFlg(false)}
-                className={`flex-1 py-2 rounded-full border-2 ${
+                className="flex-1 py-2 rounded-full border-2"
+                style={
                   !payFlg
-                    ? "bg-purple-100 border-purple-500 text-purple-700"
-                    : "border-gray-300 text-gray-600 hover:bg-gray-50"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
+                }
               >
                 未
               </button>
               <button
                 onClick={() => setPayFlg(true)}
-                className={`flex-1 py-2 rounded-full border-2 ${
+                className="flex-1 py-2 rounded-full border-2"
+                style={
                   payFlg
-                    ? "bg-blue-500 border-blue-500 text-white"
-                    : "border-gray-300 text-gray-600 hover:bg-gray-50"
-                }`}
+                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
+                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
+                }
               >
                 済
               </button>
