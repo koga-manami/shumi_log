@@ -7,6 +7,7 @@ import { Photo, PhotoGroup } from "@/types/photo";
 import PhotoGrid from "./components/PhotoGrid";
 import PhotoModal from "./components/PhotoModal";
 import FilterBar from "@/components/FilterBar";
+import Header from "@/components/Header";
 
 function PhotosPageContent() {
   const router = useRouter();
@@ -91,9 +92,7 @@ function PhotosPageContent() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-yellow-100 p-4">
-        <h1 className="text-2xl font-bold text-center text-gray-800">log</h1>
-      </header>
+      <Header />
 
       <FilterBar
         onFilterChange={handleFilterChange}

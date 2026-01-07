@@ -9,6 +9,7 @@ import TicketModal, { TicketFormData } from "./components/TicketModal";
 import QuickUpdateModal from "./components/QuickUpdateModal";
 import EditDeleteDialog from "./components/EditDeleteDialog";
 import DeleteConfirmDialog from "./components/DeleteConfirmDialog";
+import Header from "@/components/Header";
 
 function TicketsPageContent() {
   const { data: session, status } = useSession();
@@ -187,13 +188,7 @@ function TicketsPageContent() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <header className="bg-yellow-100 border-b border-yellow-200">
-        <div className="max-w-7xl mx-auto py-3 px-4 flex items-center justify-between">
-          <button className="text-gray-600 text-xl">☰</button>
-          <h1 className="text-xl font-bold text-gray-800">log</h1>
-          <div className="w-6"></div>
-        </div>
-      </header>
+      <Header />
 
       <div className="bg-yellow-50 border-b border-yellow-200 py-2 px-4">
         <div className="flex items-center gap-2 flex-wrap">

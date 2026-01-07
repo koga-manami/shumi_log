@@ -8,6 +8,7 @@ import EventList from "./components/EventList";
 import EventModal from "./components/EventModal";
 import DeleteConfirmDialog from "./components/DeleteConfirmDialog";
 import FilterBar from "@/components/FilterBar";
+import Header from "@/components/Header";
 
 function EventsPageContent() {
   const { data: session, status } = useSession();
@@ -161,13 +162,7 @@ function EventsPageContent() {
 
   return (
     <div className="min-h-screen bg-gray-100">
-      <header className="bg-yellow-100 border-b border-yellow-200">
-        <div className="max-w-7xl mx-auto py-3 px-4 flex items-center justify-between">
-          <button className="text-gray-600 text-xl">☰</button>
-          <h1 className="text-xl font-bold text-gray-800">log</h1>
-          <div className="w-6"></div>
-        </div>
-      </header>
+      <Header />
 
       <FilterBar
         onFilterChange={handleFilterChange}
