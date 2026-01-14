@@ -76,6 +76,42 @@ npm run dev
 /tests          - テストコード
 ```
 
+## 本番デプロイ（Vercel + Neon）
+
+### 必要な環境変数（Vercel）
+
+Vercelの Environment Variables に以下を設定してください。
+
+| 環境変数 | 説明 | 注意点 |
+|----------|------|--------|
+| `DATABASE_URL` | Neon PostgreSQL接続文字列 | `sslmode=require` を含むこと |
+| `NEXTAUTH_SECRET` | NextAuth用シークレット | `openssl rand -base64 32` で生成 |
+| `NEXTAUTH_URL` | 本番URL | Vercelの Production URL を指定 |
+
+### デプロイ手順
+
+1. GitHubリポジトリをVercelに連携
+2. Framework Preset: `Next.js` を選択
+3. Root Directory: リポジトリルート
+4. Environment Variables を設定
+5. Deploy ボタンをクリック
+
+### 注意事項
+
+- `DATABASE_URL` には必ず `sslmode=require` を含めてください（Neon PostgreSQL要件）
+- `NEXTAUTH_URL` は Preview URL ではなく Production URL を指定してください
+- 環境変数ファイル（`.env`, `.env.local` 等）はGitHubにコミットしないでください
+- 本番環境では `NEXTAUTH_SECRET` を必ず変更してください
+
+### 動作確認項目
+
+デプロイ後、以下を確認してください：
+
+1. ログイン画面が表示される
+2. 正しい認証情報でログインできる
+3. ログ一覧ページが表示される
+4. タグ一覧がDBから取得できる
+
 ## 開発ワークフロー
 
 - `main`: 本番ブランチ
