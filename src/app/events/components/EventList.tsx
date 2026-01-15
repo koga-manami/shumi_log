@@ -1,32 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Event } from "@/types/event";
 
 interface EventListProps {
   events: Event[];
   onEventClick: (event: Event) => void;
-}
-
-function MemoIcon() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-      <line x1="8" y1="7" x2="16" y2="7" />
-      <line x1="8" y1="11" x2="16" y2="11" />
-      <line x1="8" y1="15" x2="12" y2="15" />
-    </svg>
-  );
+  onEventLongPress: (event: Event) => void;
 }
 
 function MemoModal({ memo, photos, onClose }: { memo: string; photos: string[]; onClose: () => void }) {
@@ -107,8 +87,36 @@ function formatDate(dateString: string | null): string {
   return `${month}/${day}`;
 }
 
-export default function EventList({ events, onEventClick }: EventListProps) {
+export default function EventList({ events, onEventLongPress }: EventListProps) {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
+  const isLongPress = useRef(false);
+
+  const handleTouchStart = useCallback((event: Event) => {
+    isLongPress.current = false;
+    longPressTimer.current = setTimeout(() => {
+      isLongPress.current = true;
+      onEventLongPress(event);
+    }, 1500);
+  }, [onEventLongPress]);
+
+  const handleTouchEnd = useCallback((event: Event) => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+    if (!isLongPress.current) {
+      // Short tap - show memo/photos
+      setSelectedEvent(event);
+    }
+  }, []);
+
+  const handleTouchMove = useCallback(() => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current);
+      longPressTimer.current = null;
+    }
+  }, []);
 
   if (events.length === 0) {
     return (
@@ -117,11 +125,6 @@ export default function EventList({ events, onEventClick }: EventListProps) {
       </div>
     );
   }
-
-  const handleMemoClick = (e: React.MouseEvent, event: Event) => {
-    e.stopPropagation();
-    setSelectedEvent(event);
-  };
 
   return (
     <>
@@ -133,15 +136,19 @@ export default function EventList({ events, onEventClick }: EventListProps) {
               <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">イベント</th>
               <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">会場/席</th>
               <th className="px-2 py-2 text-left font-medium text-gray-700 border-b border-yellow-300">評価</th>
-              <th className="px-2 py-2 text-center font-medium text-gray-700 border-b border-yellow-300 w-10"></th>
             </tr>
           </thead>
           <tbody>
             {events.map((event, index) => (
               <tr
                 key={event.log_id}
-                onClick={() => onEventClick(event)}
-                className={`cursor-pointer hover:bg-yellow-50 ${
+                onTouchStart={() => handleTouchStart(event)}
+                onTouchEnd={() => handleTouchEnd(event)}
+                onTouchMove={handleTouchMove}
+                onMouseDown={() => handleTouchStart(event)}
+                onMouseUp={() => handleTouchEnd(event)}
+                onMouseLeave={handleTouchMove}
+                className={`cursor-pointer hover:bg-yellow-50 select-none ${
                   index % 2 === 0 ? "bg-white" : "bg-yellow-50"
                 }`}
               >
@@ -157,15 +164,6 @@ export default function EventList({ events, onEventClick }: EventListProps) {
                 </td>
                 <td className="px-2 py-2 border-b border-gray-200">
                   <StarRating rating={event.rating} />
-                </td>
-                <td className="px-2 py-2 border-b border-gray-200 text-center">
-                  <button
-                    onClick={(e) => handleMemoClick(e, event)}
-                    className="text-gray-500 hover:text-gray-700"
-                    aria-label="メモを表示"
-                  >
-                    <MemoIcon />
-                  </button>
                 </td>
               </tr>
             ))}

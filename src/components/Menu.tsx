@@ -78,7 +78,8 @@ export default function Menu() {
       {isOpen && (
         <div className="fixed inset-0 z-50">
           <div
-            className="absolute inset-0 bg-black bg-opacity-50"
+            className="absolute inset-0"
+            style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
             onClick={() => setIsOpen(false)}
           />
           <div className="absolute left-0 top-0 h-full w-80 max-w-[80vw] bg-white shadow-lg">

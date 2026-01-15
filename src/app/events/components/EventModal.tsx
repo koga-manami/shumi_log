@@ -87,7 +87,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
   };
 
   const handleSubmit = async () => {
-    if (!date || !eventName) return;
+    if (!date || !eventName || !place) return;
 
     setIsSubmitting(true);
     
@@ -185,7 +185,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
         <div className="p-6 space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              日付
+              日付<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="date"
@@ -197,7 +197,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              イベント名
+              イベント名<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="text"
@@ -210,7 +210,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              会場
+              会場<span className="text-red-500 font-bold">＊</span>
             </label>
             <input
               type="text"
@@ -425,7 +425,7 @@ export default function EventModal({ onClose, onSubmit, editEvent, mode = "creat
           <div className="flex gap-4 pt-4">
             <button
               onClick={handleSubmit}
-              disabled={!date || !eventName || isSubmitting}
+              disabled={!date || !eventName || !place || isSubmitting}
               className="flex-1 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed"
             >
               {isSubmitting 
