@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { unlink, rmdir, writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { put, del } from "@vercel/blob";
 
 export async function GET(
   request: NextRequest,
@@ -81,28 +80,15 @@ export async function DELETE(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  // Delete photo files from file system
+  // Delete photo files from Vercel Blob
   for (const photo of log.photos) {
     try {
-      const filePath = path.join(process.cwd(), "public", photo.filePath);
-      await unlink(filePath);
+      if (photo.filePath.includes('vercel-storage.com') || photo.filePath.includes('blob.vercel-storage.com')) {
+        await del(photo.filePath);
+      }
     } catch {
-      // File may not exist, continue with deletion
+      // Blob may not exist, continue with deletion
     }
-  }
-
-  // Try to remove the event's photo directory if it exists
-  try {
-    const eventDir = path.join(
-      process.cwd(),
-      "public",
-      "uploads",
-      session.user.id,
-      logId
-    );
-    await rmdir(eventDir);
-  } catch {
-    // Directory may not exist or not be empty, continue
   }
 
   // Delete photos from DB (cascade should handle this, but explicit for safety)
@@ -217,12 +203,13 @@ export async function PATCH(
         });
         
         if (photo && photo.logId === logId) {
-          // Delete file from filesystem
+          // Delete file from Vercel Blob
           try {
-            const filePath = path.join(process.cwd(), "public", photo.filePath);
-            await unlink(filePath);
+            if (photo.filePath.includes('vercel-storage.com') || photo.filePath.includes('blob.vercel-storage.com')) {
+              await del(photo.filePath);
+            }
           } catch {
-            // File may not exist, continue
+            // Blob may not exist, continue
           }
           
           // Delete from database
@@ -236,35 +223,24 @@ export async function PATCH(
     // Add new photos
     const savedPhotoPaths: string[] = [];
     if (newPhotoFiles.length > 0) {
-      const uploadDir = path.join(
-        process.cwd(),
-        "public",
-        "uploads",
-        session.user.id,
-        logId
-      );
-      await mkdir(uploadDir, { recursive: true });
-
       for (let i = 0; i < newPhotoFiles.length; i++) {
         const file = newPhotoFiles[i];
-        const ext = path.extname(file.name) || ".jpg";
-        const fileName = `${Date.now()}_${i}${ext}`;
-        const filePath = path.join(uploadDir, fileName);
-        const publicPath = `/uploads/${session.user.id}/${logId}/${fileName}`;
+        const ext = file.name.split('.').pop() || 'jpg';
+        const fileName = `${session.user.id}/${logId}/${Date.now()}_${i}.${ext}`;
 
-        const bytes = await file.arrayBuffer();
-        const buffer = Buffer.from(bytes);
-        await writeFile(filePath, buffer);
+        const blob = await put(fileName, file, {
+          access: 'public',
+        });
 
         await prisma.photo.create({
           data: {
             userId: session.user.id,
             logId: logId,
-            filePath: publicPath,
+            filePath: blob.url,
           },
         });
 
-        savedPhotoPaths.push(publicPath);
+        savedPhotoPaths.push(blob.url);
       }
     }
 

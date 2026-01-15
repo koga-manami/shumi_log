@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { put } from "@vercel/blob";
 
 export async function GET(request: NextRequest) {
   const session = await auth();
@@ -147,35 +146,24 @@ export async function POST(request: NextRequest) {
     const savedPhotoPaths: string[] = [];
 
     if (photoFiles.length > 0) {
-      const uploadDir = path.join(
-        process.cwd(),
-        "public",
-        "uploads",
-        session.user.id,
-        log.id
-      );
-      await mkdir(uploadDir, { recursive: true });
-
       for (let i = 0; i < photoFiles.length; i++) {
         const file = photoFiles[i];
-        const ext = path.extname(file.name) || ".jpg";
-        const fileName = `${Date.now()}_${i}${ext}`;
-        const filePath = path.join(uploadDir, fileName);
-        const publicPath = `/uploads/${session.user.id}/${log.id}/${fileName}`;
+        const ext = file.name.split('.').pop() || 'jpg';
+        const fileName = `${session.user.id}/${log.id}/${Date.now()}_${i}.${ext}`;
 
-        const bytes = await file.arrayBuffer();
-        const buffer = Buffer.from(bytes);
-        await writeFile(filePath, buffer);
+        const blob = await put(fileName, file, {
+          access: 'public',
+        });
 
         await prisma.photo.create({
           data: {
             userId: session.user.id,
             logId: log.id,
-            filePath: publicPath,
+            filePath: blob.url,
           },
         });
 
-        savedPhotoPaths.push(publicPath);
+        savedPhotoPaths.push(blob.url);
       }
     }
 
