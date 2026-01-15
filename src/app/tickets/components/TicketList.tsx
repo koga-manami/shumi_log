@@ -77,30 +77,32 @@ export default function TicketList({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm border-collapse">
-        <thead>
-          <tr className="bg-yellow-50 border-b border-gray-300">
-            <th className="py-2 px-2 text-left font-medium text-gray-700 text-xs">
+        <thead className="bg-yellow-200">
+          <tr>
+            <th className="py-2 px-2 text-left font-medium text-gray-700 text-xs border-b border-yellow-300">
               申込日/当落日
             </th>
-            <th className="py-2 px-2 text-left font-medium text-gray-700 text-xs">
+            <th className="py-2 px-2 text-left font-medium text-gray-700 text-xs border-b border-yellow-300">
               イベント名/日付
             </th>
-            <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs">
+            <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs border-b border-yellow-300">
               当落
             </th>
-            <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs">
+            <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs border-b border-yellow-300">
               枚数/金額
             </th>
-            <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs">
+            <th className="py-2 px-2 text-center font-medium text-gray-700 text-xs border-b border-yellow-300">
               支払
             </th>
           </tr>
         </thead>
         <tbody>
-          {tickets.map((ticket) => (
+          {tickets.map((ticket, index) => (
             <tr
               key={ticket.app_id}
-              className="border-b border-gray-200 hover:bg-gray-50 cursor-pointer"
+              className={`cursor-pointer hover:bg-yellow-50 select-none ${
+                index % 2 === 0 ? "bg-white" : "bg-yellow-50"
+              }`}
               onTouchStart={() => handleTouchStart(ticket)}
               onTouchEnd={() => handleTouchEnd(ticket)}
               onTouchMove={handleTouchMove}
@@ -108,32 +110,32 @@ export default function TicketList({
               onMouseUp={() => handleTouchEnd(ticket)}
               onMouseLeave={handleTouchMove}
             >
-              <td className="py-2 px-2">
-                <div className="text-xs">{formatDate(ticket.app_date)}</div>
-                <div className="text-xs text-gray-500">
-                  {formatDateTime(ticket.result_date)}
-                </div>
-              </td>
-              <td className="py-2 px-2">
-                <div className="text-xs font-medium">
-                  {ticket.event_name || "-"}
-                </div>
-                <div className="text-xs text-gray-500">
-                  {formatDateTime(ticket.event_date)}
-                </div>
-              </td>
-              <td className="py-2 px-2 text-center">
-                <div className="text-xs">{getResultLabel(ticket.result)}</div>
-              </td>
-              <td className="py-2 px-2 text-center">
-                <div className="text-xs">{ticket.amount}枚</div>
-                <div className="text-xs text-gray-500">
-                  {ticket.amount > 0 ? `${(ticket.amount * 10000).toLocaleString()}円` : "-"}
-                </div>
-              </td>
-              <td className="py-2 px-2 text-center">
-                <div className="text-xs">{ticket.pay_flg ? "済" : "未"}</div>
-              </td>
+                <td className="py-2 px-2 border-b border-gray-200">
+                  <div className="text-xs">{formatDate(ticket.app_date)}</div>
+                  <div className="text-xs text-gray-500">
+                    {formatDateTime(ticket.result_date)}
+                  </div>
+                </td>
+                <td className="py-2 px-2 border-b border-gray-200">
+                  <div className="text-xs font-medium">
+                    {ticket.event_name || "-"}
+                  </div>
+                  <div className="text-xs text-gray-500">
+                    {formatDateTime(ticket.event_date)}
+                  </div>
+                </td>
+                <td className="py-2 px-2 text-center border-b border-gray-200">
+                  <div className="text-xs">{getResultLabel(ticket.result)}</div>
+                </td>
+                <td className="py-2 px-2 text-center border-b border-gray-200">
+                  <div className="text-xs">{ticket.amount}枚</div>
+                  <div className="text-xs text-gray-500">
+                    {ticket.amount > 0 ? `${(ticket.amount * 10000).toLocaleString()}円` : "-"}
+                  </div>
+                </td>
+                <td className="py-2 px-2 text-center border-b border-gray-200">
+                  <div className="text-xs">{ticket.pay_flg ? "済" : "未"}</div>
+                </td>
             </tr>
           ))}
         </tbody>
