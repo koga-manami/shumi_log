@@ -1,21 +1,13 @@
 "use client";
 
 import { Ticket } from "@/types/ticket";
+import { formatDateUTC } from "@/utils/formatters";
 
 interface EditDeleteDialogProps {
   ticket: Ticket;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
-}
-
-function formatDate(dateStr: string | null): string {
-  if (!dateStr) return "-";
-  const date = new Date(dateStr);
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  return `${year}/${month}/${day}`;
 }
 
 export default function EditDeleteDialog({
@@ -38,7 +30,7 @@ export default function EditDeleteDialog({
 
         <div className="px-6 pb-6">
           <div className="text-center mb-6">
-            <p className="text-lg font-medium">{formatDate(ticket.event_date)}</p>
+            <p className="text-lg font-medium">{formatDateUTC(ticket.event_date)}</p>
             <p className="text-lg">{ticket.event_name || "-"}</p>
           </div>
 

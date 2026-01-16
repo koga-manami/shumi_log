@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState } from "react";
 import { Event } from "@/types/event";
+import { useLongPress } from "@/hooks/useLongPress";
+import { formatDateShort } from "@/utils/formatters";
 
 interface EventListProps {
   events: Event[];
@@ -78,45 +80,48 @@ function StarRating({ rating }: { rating: number | null }) {
   );
 }
 
-function formatDate(dateString: string | null): string {
-  if (!dateString) return "-";
-  const parts = dateString.split("-");
-  if (parts.length !== 3) return "-";
-  const month = parseInt(parts[1], 10);
-  const day = parseInt(parts[2], 10);
-  return `${month}/${day}`;
+function EventRow({
+  event,
+  index,
+  onEventClick,
+  onEventLongPress,
+}: {
+  event: Event;
+  index: number;
+  onEventClick: (event: Event) => void;
+  onEventLongPress: (event: Event) => void;
+}) {
+  const longPressHandlers = useLongPress({
+    onLongPress: () => onEventLongPress(event),
+    onShortPress: () => onEventClick(event),
+  });
+
+  return (
+    <tr
+      className={`cursor-pointer hover:bg-yellow-50 select-none ${
+        index % 2 === 0 ? "bg-white" : "bg-yellow-50"
+      }`}
+      {...longPressHandlers}
+    >
+      <td className="px-2 py-2 border-b border-gray-200 whitespace-nowrap">
+        {formatDateShort(event.date)}
+      </td>
+      <td className="px-2 py-2 border-b border-gray-200">
+        {event.event_name}
+      </td>
+      <td className="px-2 py-2 border-b border-gray-200 text-xs">
+        <div>{event.place || "-"}</div>
+        <div className="text-gray-500">{event.seat || ""}</div>
+      </td>
+      <td className="px-2 py-2 border-b border-gray-200">
+        <StarRating rating={event.rating} />
+      </td>
+    </tr>
+  );
 }
 
 export default function EventList({ events, onEventLongPress }: EventListProps) {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
-  const longPressTimer = useRef<NodeJS.Timeout | null>(null);
-  const isLongPress = useRef(false);
-
-  const handleTouchStart = useCallback((event: Event) => {
-    isLongPress.current = false;
-    longPressTimer.current = setTimeout(() => {
-      isLongPress.current = true;
-      onEventLongPress(event);
-    }, 1500);
-  }, [onEventLongPress]);
-
-  const handleTouchEnd = useCallback((event: Event) => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-    if (!isLongPress.current) {
-      // Short tap - show memo/photos
-      setSelectedEvent(event);
-    }
-  }, []);
-
-  const handleTouchMove = useCallback(() => {
-    if (longPressTimer.current) {
-      clearTimeout(longPressTimer.current);
-      longPressTimer.current = null;
-    }
-  }, []);
 
   if (events.length === 0) {
     return (
@@ -140,32 +145,13 @@ export default function EventList({ events, onEventLongPress }: EventListProps) 
           </thead>
           <tbody>
             {events.map((event, index) => (
-              <tr
+              <EventRow
                 key={event.log_id}
-                onTouchStart={() => handleTouchStart(event)}
-                onTouchEnd={() => handleTouchEnd(event)}
-                onTouchMove={handleTouchMove}
-                onMouseDown={() => handleTouchStart(event)}
-                onMouseUp={() => handleTouchEnd(event)}
-                onMouseLeave={handleTouchMove}
-                className={`cursor-pointer hover:bg-yellow-50 select-none ${
-                  index % 2 === 0 ? "bg-white" : "bg-yellow-50"
-                }`}
-              >
-                <td className="px-2 py-2 border-b border-gray-200 whitespace-nowrap">
-                  {formatDate(event.date)}
-                </td>
-                <td className="px-2 py-2 border-b border-gray-200">
-                  {event.event_name}
-                </td>
-                <td className="px-2 py-2 border-b border-gray-200 text-xs">
-                  <div>{event.place || "-"}</div>
-                  <div className="text-gray-500">{event.seat || ""}</div>
-                </td>
-                <td className="px-2 py-2 border-b border-gray-200">
-                  <StarRating rating={event.rating} />
-                </td>
-              </tr>
+                event={event}
+                index={index}
+                onEventClick={setSelectedEvent}
+                onEventLongPress={onEventLongPress}
+              />
             ))}
           </tbody>
         </table>
