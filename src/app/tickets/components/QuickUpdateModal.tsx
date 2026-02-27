@@ -2,20 +2,13 @@
 
 import { useState } from "react";
 import { Ticket } from "@/types/ticket";
+import { formatDateUTC } from "@/utils/formatters";
+import { SELECTION_BUTTON_STYLES, RESULT_OPTIONS, PAY_OPTIONS } from "@/utils/constants";
 
 interface QuickUpdateModalProps {
   ticket: Ticket;
   onClose: () => void;
   onUpdate: (result: number, payFlg: boolean) => void;
-}
-
-function formatDate(dateStr: string | null): string {
-  if (!dateStr) return "-";
-  const date = new Date(dateStr);
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  return `${year}/${month}/${day}`;
 }
 
 export default function QuickUpdateModal({
@@ -47,74 +40,47 @@ export default function QuickUpdateModal({
 
         <div className="px-6 pb-6">
           <div className="text-center mb-6">
-            <p className="text-lg font-medium">{formatDate(ticket.event_date)}</p>
+            <p className="text-lg font-medium">{formatDateUTC(ticket.event_date)}</p>
             <p className="text-lg">{ticket.event_name || "-"}</p>
           </div>
 
           <div className="mb-6">
             <p className="text-sm font-medium text-gray-700 mb-2">当落</p>
             <div className="flex gap-2">
-              <button
-                onClick={() => setResult(0)}
-                className="flex-1 py-2 rounded-full border-2"
-                style={
-                  result === 0
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
-                }
-              >
-                待ち
-              </button>
-              <button
-                onClick={() => setResult(1)}
-                className="flex-1 py-2 rounded-full border-2"
-                style={
-                  result === 1
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
-                }
-              >
-                当選
-              </button>
-              <button
-                onClick={() => setResult(2)}
-                className="flex-1 py-2 rounded-full border-2"
-                style={
-                  result === 2
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
-                }
-              >
-                落選
-              </button>
+              {RESULT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setResult(option.value)}
+                  className="flex-1 py-2 rounded-full border-2"
+                  style={
+                    result === option.value
+                      ? SELECTION_BUTTON_STYLES.selected
+                      : SELECTION_BUTTON_STYLES.unselected
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
 
           <div className="mb-6">
             <p className="text-sm font-medium text-gray-700 mb-2">支払</p>
             <div className="flex gap-2">
-              <button
-                onClick={() => setPayFlg(false)}
-                className="flex-1 py-2 rounded-full border-2"
-                style={
-                  !payFlg
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
-                }
-              >
-                未
-              </button>
-              <button
-                onClick={() => setPayFlg(true)}
-                className="flex-1 py-2 rounded-full border-2"
-                style={
-                  payFlg
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#4b5563" }
-                }
-              >
-                済
-              </button>
+              {PAY_OPTIONS.map((option) => (
+                <button
+                  key={String(option.value)}
+                  onClick={() => setPayFlg(option.value)}
+                  className="flex-1 py-2 rounded-full border-2"
+                  style={
+                    payFlg === option.value
+                      ? SELECTION_BUTTON_STYLES.selected
+                      : SELECTION_BUTTON_STYLES.unselected
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
 

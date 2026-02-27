@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Ticket } from "@/types/ticket";
+import { formatDateTimeToHourInput, getTodayDateString, getTodayDateTimeString } from "@/utils/formatters";
+import { SELECTION_BUTTON_STYLES, RESULT_OPTIONS, PAY_OPTIONS } from "@/utils/constants";
 
 interface TicketModalProps {
   onClose: () => void;
@@ -20,16 +22,6 @@ export interface TicketFormData {
   result: number;
 }
 
-function formatDateTimeToHour(dateStr: string | null | undefined): string {
-  if (!dateStr) return "";
-  const date = new Date(dateStr);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  const hours = String(date.getHours()).padStart(2, "0");
-  return `${year}-${month}-${day}T${hours}:00`;
-}
-
 export default function TicketModal({
   onClose,
   onSubmit,
@@ -41,30 +33,22 @@ export default function TicketModal({
   const [appDate, setAppDate] = useState(() =>
     isEditMode && editTicket?.app_date
       ? editTicket.app_date
-      : new Date().toISOString().split("T")[0]
+      : getTodayDateString()
   );
   const [resultDate, setResultDate] = useState(() => {
     if (isEditMode && editTicket?.result_date) {
-      return formatDateTimeToHour(editTicket.result_date);
+      return formatDateTimeToHourInput(editTicket.result_date);
     }
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}T18:00`;
+    return getTodayDateTimeString();
   });
   const [eventName, setEventName] = useState(() =>
     isEditMode ? editTicket?.event_name || "" : ""
   );
   const [eventDate, setEventDate] = useState(() => {
     if (isEditMode && editTicket?.event_date) {
-      return formatDateTimeToHour(editTicket.event_date);
+      return formatDateTimeToHourInput(editTicket.event_date);
     }
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}T18:00`;
+    return getTodayDateTimeString();
   });
   const [amount, setAmount] = useState(() =>
     isEditMode ? editTicket?.amount || 1 : 1
@@ -114,23 +98,19 @@ export default function TicketModal({
   };
 
   const handleClear = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, "0");
-    const day = String(today.getDate()).padStart(2, "0");
-    const defaultDateTime = `${year}-${month}-${day}T18:00`;
+    const defaultDateTime = getTodayDateTimeString();
 
     if (isEditMode && editTicket) {
-      setAppDate(editTicket.app_date || new Date().toISOString().split("T")[0]);
-      setResultDate(formatDateTimeToHour(editTicket.result_date));
+      setAppDate(editTicket.app_date || getTodayDateString());
+      setResultDate(formatDateTimeToHourInput(editTicket.result_date));
       setEventName(editTicket.event_name || "");
-      setEventDate(formatDateTimeToHour(editTicket.event_date));
+      setEventDate(formatDateTimeToHourInput(editTicket.event_date));
       setAmount(editTicket.amount || 1);
       setPrice((editTicket.amount || 0) * 10000);
       setPayFlg(editTicket.pay_flg || false);
       setResult(editTicket.result || 0);
     } else {
-      setAppDate(new Date().toISOString().split("T")[0]);
+      setAppDate(getTodayDateString());
       setResultDate(defaultDateTime);
       setEventName("");
       setEventDate(defaultDateTime);
@@ -236,42 +216,21 @@ export default function TicketModal({
               当落
             </label>
             <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setResult(0)}
-                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
-                style={
-                  result === 0
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
-                }
-              >
-                待ち
-              </button>
-              <button
-                type="button"
-                onClick={() => setResult(1)}
-                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
-                style={
-                  result === 1
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
-                }
-              >
-                当選
-              </button>
-              <button
-                type="button"
-                onClick={() => setResult(2)}
-                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
-                style={
-                  result === 2
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
-                }
-              >
-                落選
-              </button>
+              {RESULT_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setResult(option.value)}
+                  className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
+                  style={
+                    result === option.value
+                      ? SELECTION_BUTTON_STYLES.selected
+                      : SELECTION_BUTTON_STYLES.unselected
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -280,30 +239,21 @@ export default function TicketModal({
               支払
             </label>
             <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setPayFlg(false)}
-                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
-                style={
-                  !payFlg
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
-                }
-              >
-                未
-              </button>
-              <button
-                type="button"
-                onClick={() => setPayFlg(true)}
-                className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
-                style={
-                  payFlg
-                    ? { backgroundColor: "#e6f3ff", borderColor: "#3399ff", color: "#3399ff" }
-                    : { backgroundColor: "white", borderColor: "#d1d5db", color: "#374151" }
-                }
-              >
-                済
-              </button>
+              {PAY_OPTIONS.map((option) => (
+                <button
+                  key={String(option.value)}
+                  type="button"
+                  onClick={() => setPayFlg(option.value)}
+                  className="flex-1 py-2 px-4 rounded-full border-2 transition-colors"
+                  style={
+                    payFlg === option.value
+                      ? SELECTION_BUTTON_STYLES.selected
+                      : SELECTION_BUTTON_STYLES.unselected
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
 
